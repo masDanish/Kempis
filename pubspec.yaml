@@ -1,0 +1,38 @@
+name: kempis
+description: "Kompres file sampai 5 GB, unduh video dari tautan, dan ubah format file."
+publish_to: 'none'
+version: 1.1.0+2
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/lisensi/
+  fonts:
+    - family: Instrument Sans
+      fonts:
+        - asset: assets/huruf/InstrumentSans-400.ttf
+        - asset: assets/huruf/InstrumentSans-500.ttf
+          weight: 500
+        - asset: assets/huruf/InstrumentSans-600.ttf
+          weight: 600
+    - family: Geist Mono
+      fonts:
+        - asset: assets/huruf/GeistMono-400.ttf
+        - asset: assets/huruf/GeistMono-500.ttf
+          weight: 500
+    - family: Lucide
+      fonts:
+        - asset: assets/huruf/Lucide.ttf
