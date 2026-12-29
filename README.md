@@ -28,7 +28,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="gambar/kompres-gelap.png">
-  <img src="gambar/kompres-terang.png" alt="Tiga layar kompres: memilih file dan mutunya, sedang berjalan, lalu hasilnya 86% lebih kecil" width="100%">
+  <img src="gambar/kompres-terang.png" alt="Tiga layar kompres: memilih file dan mutunya, sedang berjalan, lalu hasilnya 79% lebih kecil" width="100%">
 </picture>
 
 Pilih satu file atau banyak sekaligus, sampai 5 GB per file. File asli tidak pernah diubah, dan hasil yang tidak lebih kecil tidak disimpan.
@@ -46,14 +46,14 @@ Hasil yang terukur pada file uji:
 
 | File uji | Asli | Hasil | Lebih kecil |
 |---|--:|--:|--:|
-| Tangkapan layar PNG | 4,2 MB | 212 KB | 95% |
-| Word berisi foto | 5,2 MB | 511 KB | 90% |
-| PDF hasil pindai | 5,1 MB | 478 KB | 90% |
-| Rekaman WAV | 10,1 MB | 969 KB | 90% |
+| Rekaman WAV satu menit | 10,1 MB | 969 KB | 90% |
+| Ijazah hasil pindai, PDF A4 300 dpi | 2,8 MB | 367 KB | 87% |
+| Tangkapan layar PNG | 3,9 MB | 515 KB | 87% |
+| Word berisi tiga foto 12 MP | 15,8 MB | 2,6 MB | 83% |
 | Tabel CSV | 7,5 MB | 1,6 MB | 78% |
-| Foto JPG | 6,0 MB | 1,4 MB | 76% |
+| Foto JPG 12 MP | 5,2 MB | 2,3 MB | 55% |
 
-<sub>Mutu Seimbang, diukur di emulator Android 16. Hasil di file lain bergantung pada isinya.</sub>
+<sub>Mutu Seimbang, diukur dengan versi 1.1.0 di emulator Android 16. Hasil di file lain bergantung pada isinya.</sub>
 
 ## Unduh
 
