@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'bagian.dart';
 import 'baris.dart';
+import 'desktop/aplikasi.dart';
 import 'mesin.dart';
 import 'model.dart';
 import 'tema.dart';
@@ -32,7 +35,8 @@ const _komponen = [
   ('libarchive', '', 'libarchive-BSD.txt'),
 ];
 
-void main() {
+void main(List<String> arg) {
+  if (Platform.isWindows) return mulaiDesktop(arg);
   LicenseRegistry.addLicense(() async* {
     for (final (nama, sumber, berkas) in _komponen) {
       final teks = berkas.isEmpty ? '' : await rootBundle.loadString('assets/lisensi/$berkas');
@@ -385,7 +389,7 @@ class _Kepala extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
       child: Row(
         children: [
-          CustomPaint(size: const Size.square(20), painter: _Tanda(w.tulisan, w.pita)),
+          CustomPaint(size: const Size.square(20), painter: Tanda(w.tulisan, w.pita)),
           const SizedBox(width: 8),
           Expanded(
             child: Text('Kempis', style: Teks.isi.copyWith(fontSize: 18, fontWeight: FontWeight.w600, color: w.tulisan)),
@@ -396,29 +400,6 @@ class _Kepala extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Tanda Kempis: dua arah yang menekan satu pita.
-class _Tanda extends CustomPainter {
-  _Tanda(this.tinta, this.pita);
-  final Color tinta, pita;
-
-  @override
-  void paint(Canvas c, Size s) {
-    c.scale(s.width / 20);
-    final g = Paint()
-      ..color = tinta
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    c.drawPath(Path()..moveTo(6, 1.5)..lineTo(10, 5.5)..lineTo(14, 1.5), g);
-    c.drawPath(Path()..moveTo(6, 18.5)..lineTo(10, 14.5)..lineTo(14, 18.5), g);
-    c.drawRRect(RRect.fromLTRBR(2, 8.2, 18, 11.8, const Radius.circular(1.8)), Paint()..color = pita);
-  }
-
-  @override
-  bool shouldRepaint(_Tanda b) => b.tinta != tinta || b.pita != pita;
 }
 
 class _Navigasi extends StatelessWidget {
@@ -494,8 +475,6 @@ class _Navigasi extends StatelessWidget {
     );
   }
 }
-
-
 
 /// Angka terbesar di layar: berapa banyak ruang yang dihemat.
 class _Ringkasan extends StatelessWidget {

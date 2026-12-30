@@ -6,6 +6,9 @@ import 'tema.dart';
 
 const perintah = MethodChannel('kempis/perintah');
 
+/// Gambar mini hasil sebuah file. Versi desktop menggantinya dengan miliknya sendiri.
+Future<Uint8List?> Function(int id) ambilGambar = (id) => perintah.invokeMethod<Uint8List>('gambar', {'id': id});
+
 /// Tombol ikon 44 x 44 dengan keterangan untuk pembaca layar.
 class TombolIkon extends StatelessWidget {
   const TombolIkon(this.ikon, this.label, this.tekan, {super.key, this.warna});
@@ -259,7 +262,7 @@ class _LembarState extends State<Lembar> {
   Future<void> _muat() async {
     final b = widget.b;
     if (!b.selesai) return;
-    if (!_ingatan.containsKey(b.id)) _ingatan[b.id] = await perintah.invokeMethod<Uint8List>('gambar', {'id': b.id});
+    if (!_ingatan.containsKey(b.id)) _ingatan[b.id] = await ambilGambar(b.id);
     if (mounted) setState(() => _gambar = _ingatan[b.id]);
   }
 
@@ -386,4 +389,27 @@ class JudulSeimbang extends StatelessWidget {
       return ConstrainedBox(constraints: BoxConstraints(maxWidth: cukup), child: Text(teks, style: gaya));
     },
   );
+}
+
+/// Tanda Kempis: dua arah yang menekan satu pita.
+class Tanda extends CustomPainter {
+  Tanda(this.tinta, this.pita);
+  final Color tinta, pita;
+
+  @override
+  void paint(Canvas c, Size s) {
+    c.scale(s.width / 20);
+    final g = Paint()
+      ..color = tinta
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    c.drawPath(Path()..moveTo(6, 1.5)..lineTo(10, 5.5)..lineTo(14, 1.5), g);
+    c.drawPath(Path()..moveTo(6, 18.5)..lineTo(10, 14.5)..lineTo(14, 18.5), g);
+    c.drawRRect(RRect.fromLTRBR(2, 8.2, 18, 11.8, const Radius.circular(1.8)), Paint()..color = pita);
+  }
+
+  @override
+  bool shouldRepaint(Tanda b) => b.tinta != tinta || b.pita != pita;
 }

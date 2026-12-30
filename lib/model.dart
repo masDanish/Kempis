@@ -38,18 +38,24 @@ class Berkas {
       tahap = m['tahap'] as String,
       catatan = m['catatan'] as String,
       ke = m['ke'] as String,
+      asal = m['asal'] as String?,
+      hasilJalur = m['hasilJalur'] as String?,
+      tautan = (m['tautan'] as String?) ?? '',
       hasilNama = m['hasilNama'] as String?,
       hasilUkuran = (m['hasilUkuran'] as int?) ?? 0,
       hasilJumlah = (m['hasilJumlah'] as int?) ?? 0;
 
   final int id, ukuran, hasilUkuran, hasilJumlah;
   final Tugas tugas;
-  final String nama, jenis, ext, tahap, catatan, ke;
+  final String nama, jenis, ext, tahap, catatan, ke, tautan;
   final Status status;
 
   /// Negatif berarti kemajuannya tidak bisa dihitung.
   final double kemajuan;
   final String? hasilNama;
+
+  /// Letak file asli dan hasilnya di komputer. Kosong di Android.
+  final String? asal, hasilJalur;
 
   bool get aktif => status == Status.proses || status == Status.antre;
   bool get selesai => status == Status.selesai;

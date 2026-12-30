@@ -7,18 +7,20 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Android-10%20ke%20atas-C2410C?style=flat-square&logo=android&logoColor=white" alt="Android 10 ke atas">
+  <img src="https://img.shields.io/badge/Windows-10%20dan%2011-C2410C?style=flat-square" alt="Windows 10 dan 11">
   <img src="https://img.shields.io/badge/Flutter-3.50-45454A?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50">
   <img src="https://img.shields.io/badge/Kotlin-2.4-45454A?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.4">
-  <img src="https://img.shields.io/badge/versi-1.1.0-45454A?style=flat-square" alt="Versi 1.1.0">
+  <img src="https://img.shields.io/badge/versi-1.2.0-45454A?style=flat-square" alt="Versi 1.2.0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-MIT-45454A?style=flat-square" alt="Lisensi MIT"></a>
 </p>
 
-**Kempis** adalah aplikasi Android berbahasa Indonesia untuk mengecilkan file, mengunduh video dari tautan, dan mengubah format file. Tanpa akun dan tanpa iklan. Kompres dan ubah format berjalan sepenuhnya di HP, jadi filenya tidak dikirim ke mana pun.
+**Kempis** adalah aplikasi Android dan Windows berbahasa Indonesia untuk mengecilkan file, mengunduh video dari tautan, dan mengubah format file. Tanpa akun dan tanpa iklan. Kompres dan ubah format berjalan sepenuhnya di HP atau komputer sendiri, jadi filenya tidak dikirim ke mana pun.
 
 <p align="center">
   <a href="#kompres">Kompres</a> ·
   <a href="#unduh">Unduh</a> ·
   <a href="#ubah-format">Ubah format</a> ·
+  <a href="#versi-windows">Versi Windows</a> ·
   <a href="#cara-kerjanya">Cara kerjanya</a> ·
   <a href="#membangun">Membangun</a> ·
   <a href="#lisensi">Lisensi</a>
@@ -104,9 +106,34 @@ PDF hasil pindai tetap berupa gambar, karena Kempis tidak membaca tulisan di dal
 
 Setiap file yang selesai memunculkan notifikasi **Sudah terdownload**, dengan tombol Buka dan Bagikan. Hasilnya tersimpan di `Download/Kempis`.
 
+## Versi Windows
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gambar/windows-kompres-gelap.png">
+  <img src="gambar/windows-kompres-terang.png" alt="Jendela Kempis di Windows: daftar file di tengah, pilihan mutu dan ruang yang dihemat di kanan" width="100%">
+</picture>
+
+Kemampuannya sama dengan versi Android, dengan tampilan yang disusun untuk layar lebar, tetikus, dan papan tik.
+
+- **Seret dan jatuhkan** file atau folder ke jendelanya, atau tempel dengan `Ctrl+V`
+- **Klik kanan** satu baris untuk membuka hasilnya, menampilkannya di folder, atau mengeluarkannya dari daftar
+- **Pintasan:** `Ctrl+1`, `2`, `3` berpindah halaman, `Ctrl+O` menambah file, `Ctrl+Enter` memulai
+- **Kemajuannya** tampak di bilah tugas, dan notifikasi **Sudah terdownload** muncul saat selesai
+- Hasilnya tersimpan di `Downloads\Kempis`, dan foldernya bisa diganti
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gambar/windows-ubah-gelap.png">
+  <img src="gambar/windows-ubah-terang.png" alt="Halaman ubah format di Windows, setiap file punya pilihan format tujuannya sendiri" width="100%">
+</picture>
+
+Butuh Windows 10 versi 1809 atau Windows 11, 64-bit, dan sekitar 1,3 GB ruang. Dari 751 konversi uji di Windows 11, 737 berhasil. Sisanya memang tidak mungkin, sama seperti di Android. Video dikompres menjadi H.264 (video HDR menjadi HEVC), supaya langsung bisa diputar.
+
+> [!NOTE]
+> Pemasangnya belum bertanda tangan digital, jadi Windows SmartScreen bisa menampilkan peringatan. Pilih **Info selengkapnya**, lalu **Tetap jalankan**.
+
 ## Cara kerjanya
 
-Semua pekerjaan dijalankan layanan latar belakang di sisi Kotlin. Flutter hanya menampilkan daftarnya.
+Di Android, semua pekerjaan dijalankan layanan latar belakang di sisi Kotlin. Flutter hanya menampilkan daftarnya. Di Windows, kode Kotlin yang sama berjalan sebagai program terpisah di samping jendelanya.
 
 ```mermaid
 flowchart LR
@@ -134,11 +161,17 @@ flowchart LR
 | `Kantor.kt`, `MesinKantor.kt`, `Ffmpeg.kt` | LibreOffice di proses terpisah, dan FFmpeg |
 | `pdf/`, `tabel/` | Membaca PDF dan menyusunnya kembali menjadi paragraf, tabel, dan salindia, lalu CSV dan lembar kerja |
 | `android/app/src/main/cpp/` | Jembatan C++ ke LibreOffice |
-| `alat/siapkan-mesin.ps1` | Mengambil pustaka LibreOffice |
+| `alat/siapkan-mesin.ps1` | Mengambil pustaka LibreOffice untuk Android |
+| `lib/desktop/` | Tampilan Windows: `aplikasi.dart` jendela dan halamannya, `tabel.dart` daftar file, `kendali.dart` tombol dan pilihan, `mesin_kerja.dart` hubungan ke mesin |
+| `mesin-windows/` | Mesin Windows. Kode Kotlin dari Android disalin saat dirakit, lalu bagian Android-nya digantikan oleh `src/main/kotlin/android/` dan `src/main/kotlin/kempis/` |
+| `windows/` | Jendela Windows: dialog, seret dan jatuhkan, notifikasi, dan bilah tugas ada di `runner/jendela.cpp`. Pemasangnya `pemasang.iss` |
+| `alat/siapkan-windows.ps1` | Menyusun mesin Windows beserta komponennya |
 
 </details>
 
 ## Membangun
+
+### Android
 
 Butuh Windows dengan PowerShell, Flutter 3.50 atau lebih baru, dan Android SDK 36.
 
@@ -153,6 +186,18 @@ flutter build apk --release --target-platform android-arm64
 - Untuk HP lama 32-bit, ganti `android-arm64` menjadi `android-arm`.
 - APK-nya sekitar 157 MB, karena LibreOffice, FFmpeg, dan Python ikut di dalamnya.
 - APK ditandatangani dengan kunci debug komputer yang membangunnya. Untuk disebarkan luas, buat kunci rilis sendiri.
+
+### Windows
+
+Butuh Visual Studio dengan komponen C++ untuk desktop, JDK 21, FFmpeg (`winget install Gyan.FFmpeg`), dan [Inno Setup](https://jrsoftware.org/isinfo.php) 7.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File alat\siapkan-windows.ps1 -Jdk "C:\lokasi\jdk-21"
+flutter build windows --release
+ISCC.exe windows\pemasang.iss
+```
+
+`siapkan-windows.ps1` mengunduh LibreOffice, yt-dlp, dan Deno (sekitar 430 MB), mencocokkan sidiknya, lalu merakit mesinnya di folder sementara. Pemasangnya muncul di `build\pemasang`.
 
 > [!TIP]
 > Simpan folder kodenya di luar OneDrive, supaya ribuan berkas bangunan tidak ikut disinkronkan.
@@ -170,12 +215,16 @@ Komponen pihak lain tetap memakai lisensinya masing-masing:
 | [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) 0.18.1 beserta FFmpeg dan Python | Unduhan, video, audio | GPL 3.0, Python sendiri PSF |
 | [PDFBox untuk Android](https://github.com/TomRoush/PdfBox-Android) 2.0.27.0 | Membaca dan menulis PDF | Apache 2.0 |
 | [libarchive-android](https://github.com/zhanghai/libarchive-android) 1.1.6 | Arsip | Apache 2.0, libarchive sendiri BSD |
+| [PDFBox](https://pdfbox.apache.org) 2.0.35, [JNA](https://github.com/java-native-access/jna) | PDF dan pustaka Windows, khusus versi Windows | Apache 2.0 |
+| [FFmpeg](https://www.gyan.dev/ffmpeg/builds/) 9.1 rakitan gyan.dev | Video, audio, gambar, khusus versi Windows | GPL 3.0 |
+| [Deno](https://github.com/denoland/deno) 2.9.10 | Dipakai yt-dlp, khusus versi Windows | MIT |
+| [OpenJDK](https://github.com/microsoft/openjdk-jdk21u) 21 rakitan Microsoft | Menjalankan mesin Windows | GPL 2.0 dengan Classpath Exception |
 | [Media3](https://github.com/androidx/media), ExifInterface | Kompres video, data foto | Apache 2.0 |
 | [Instrument Sans](https://github.com/Instrument/instrument-sans), [Geist Mono](https://github.com/vercel/geist-font) | Huruf | OFL 1.1 |
 | [Lucide](https://lucide.dev) | Ikon | ISC |
 
 > [!NOTE]
-> APK yang sudah jadi memuat youtubedl-android dan FFmpeg yang berlisensi GPL 3.0. Karena itu, APK-nya disebarkan menurut [GPL 3.0](assets/lisensi/GPL-3.0.txt), termasuk kewajiban menyediakan kode sumbernya.
+> APK yang sudah jadi memuat youtubedl-android dan FFmpeg yang berlisensi GPL 3.0. Pemasang Windows-nya memuat FFmpeg yang juga berlisensi GPL 3.0. Karena itu, keduanya disebarkan menurut [GPL 3.0](assets/lisensi/GPL-3.0.txt), termasuk kewajiban menyediakan kode sumbernya.
 
 ---
 

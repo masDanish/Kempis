@@ -50,3 +50,8 @@ app.*.map.json
 # Pustaka LibreOffice dari alat/siapkan-mesin.ps1, sekitar 340 MB
 /android/app/src/main/assets/
 /android/app/src/main/jniLibs/
+
+# Mesin versi Windows
+/mesin-windows/build/
+/mesin-windows/.gradle/
+/mesin-windows/.kotlin/
