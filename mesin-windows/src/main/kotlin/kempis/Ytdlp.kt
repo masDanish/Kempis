@@ -22,7 +22,7 @@ object Ytdlp {
     private fun folder() = if (File(baru, "yt-dlp.exe").exists() && versi(baru) > versi(bawaan)) baru else bawaan
 
     fun siapkan(@Suppress("UNUSED_PARAMETER") ctx: Context) {
-        if (!File(folder(), "yt-dlp.exe").exists()) throw Galat("Pengunduhnya tidak ditemukan. Pasang ulang Kempis.")
+        if (!File(folder(), "yt-dlp.exe").exists()) throw Galat(kata("Pengunduhnya tidak ditemukan. Pasang ulang Kempis.", "The downloader is missing. Reinstall Kempis."))
     }
 
     fun mulai(arg: List<String>): Process {
@@ -51,7 +51,7 @@ object Ytdlp {
     fun perbarui(k: Kerja): Boolean {
         val tanda = File(Program.data, "yt-dlp-diperiksa")
         if (System.currentTimeMillis() - tanda.lastModified() < 6 * 3600_000L) return false
-        k.tahap("Memperbarui pengunduh", -1f)
+        k.tahap(kata("Memperbarui pengunduh", "Updating the downloader"), -1f)
         val dir = File(Program.data, "yt-dlp-baru")
         return try {
             tanda.writeText("")

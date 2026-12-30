@@ -37,7 +37,7 @@ object Kantor {
                         when (++coba) {
                             1 -> {}
                             2 -> profil.deleteRecursively()
-                            4 -> throw Galat("Dokumen ini tidak bisa dibaca mesin konversi. Mungkin filenya rusak.", e)
+                            4 -> throw Galat(kata("Dokumen ini tidak bisa dibaca mesin konversi. Mungkin filenya rusak.", "The converter can't read this document. The file may be damaged."), e)
                         }
                     }
                 }
@@ -92,7 +92,7 @@ object Kantor {
             p.outputStream.close()
             while (!p.waitFor(150, TimeUnit.MILLISECONDS)) {
                 k.cekBatal()
-                if (System.nanoTime() > batas) throw Galat("Dokumen ini terlalu rumit untuk diproses.")
+                if (System.nanoTime() > batas) throw Galat(kata("Dokumen ini terlalu rumit untuk diproses.", "This document is too complex to process."))
             }
             k.cekBatal()
         } finally {

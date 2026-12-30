@@ -33,17 +33,17 @@ object UbahGambar {
 
     fun jalankan(k: Kerja): List<Hasil> {
         val ke = k.berkas.ke
-        k.tahap("Membuka gambar", 0.05f)
+        k.tahap(kata("Membuka gambar", "Opening the image"), 0.05f)
         val asal = k.salinan(akhir = 0.1f)
         if (ke in GERAK && k.berkas.ext in GERAK) bergerak(k, asal, ke)?.let { return listOf(it) }
         if (ke == "pdf") return listOf(simpan(k, pdf(k, asal), ke))
         if (ke == "docx") return listOf(simpan(k, docx(k, asal), ke))
         val b = urai(k, asal)
         k.cekBatal()
-        k.tahap("Menyimpan ${ke.uppercase()}", 0.6f)
+        k.tahap(kata("Menyimpan ${ke.uppercase()}", "Saving ${ke.uppercase()}"), 0.6f)
         val f = tulis(k, b, ke, k.berkas.ext in JPEG + setOf("heic", "heif", "avif"))
         if (ke == "jpg") salinExif(k, asal, f)
-        val catatan = if (ke == "mp4") "Gambar diam, jadi video 3 detik" else if (ke == "ico" && max(b.width, b.height) > 256) "Diperkecil menjadi 256 piksel, batas ikon" else ""
+        val catatan = if (ke == "mp4") kata("Gambar diam, jadi video 3 detik", "Still image, made into a 3-second video") else if (ke == "ico" && max(b.width, b.height) > 256) kata("Diperkecil menjadi 256 piksel, batas ikon", "Reduced to 256 pixels, the limit for icons") else ""
         return listOf(simpan(k, f, ke, catatan))
     }
 
@@ -77,16 +77,16 @@ object UbahGambar {
             ExifInterface(asal.path).thumbnailBitmap?.takeIf { it.width >= 640 }?.let { return it }
         } catch (_: IOException) {
         }
-        throw Galat("Gambar ini tidak bisa dibuka. Mungkin rusak atau formatnya belum didukung.")
+        throw Galat(kata("Gambar ini tidak bisa dibuka. Mungkin rusak atau formatnya belum didukung.", "This image can't be opened. It may be damaged, or its format isn't supported yet."))
     }
 
     private fun vektor(k: Kerja, asal: File): Bitmap {
         val pdf = k.sementara(".pdf")
-        k.tahap("Menggambar vektor", -1f)
+        k.tahap(kata("Menggambar vektor", "Drawing the vector image"), -1f)
         try {
             Kantor.ubah(k, asal, listOf(Kantor.Keluaran(pdf, "pdf")))
         } catch (e: IOException) {
-            throw Galat("Gambar vektor ini tidak bisa dibuka.", e)
+            throw Galat(kata("Gambar vektor ini tidak bisa dibuka.", "This vector image can't be opened."), e)
         }
         val f = File(k.folder, "vektor").apply { mkdirs() }
         return com.kempis.app.pdf.PembacaPdf(k.ctx, pdf, f, k::cekBatal).use { p ->
@@ -103,7 +103,7 @@ object UbahGambar {
             "jpg" -> simpan(putih(b), Bitmap.CompressFormat.JPEG, 94, f)
             "png" -> simpan(b, Bitmap.CompressFormat.PNG, 100, f)
             "webp" -> {
-                if (max(b.width, b.height) > 16383) throw Galat("Gambar ini terlalu besar untuk WebP. Pilih JPG atau PNG.")
+                if (max(b.width, b.height) > 16383) throw Galat(kata("Gambar ini terlalu besar untuk WebP. Pilih JPG atau PNG.", "This image is too large for WebP. Choose JPG or PNG."))
                 if (Build.VERSION.SDK_INT >= 30) simpan(b, if (foto) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP_LOSSLESS, if (foto) 92 else 70, f)
                 else @Suppress("DEPRECATION") simpan(b, Bitmap.CompressFormat.WEBP, if (foto) 92 else 100, f)
             }
@@ -120,7 +120,7 @@ object UbahGambar {
                     "tiff" -> listOf("-frames:v", "1", "-update", "1", "-compression_algo", "deflate")
                     "mp4" -> VIDEO
                     "gif" -> listOf("-filter_complex", "[0:v]split[a][b];[a]palettegen=stats_mode=single[p];[b][p]paletteuse=dither=sierra2_4a", "-frames:v", "1", "-update", "1")
-                    else -> throw Galat("Format ${ke.uppercase()} belum didukung.")
+                    else -> throw Galat(kata("Format ${ke.uppercase()} belum didukung.", "${ke.uppercase()} isn't supported yet."))
                 }
                 Ffmpeg.jalankan(k, (if (ke == "mp4") listOf("-loop", "1", "-t", "3") else emptyList()) + listOf("-i", p.path) + arg + f.path, 0.0)
                 p.delete()
@@ -180,7 +180,7 @@ object UbahGambar {
             listOf("-i", asal.path) to Ffmpeg.periksa(k.ctx, asal).durasi
         }
         val f = k.sementara(".$ke")
-        k.tahap("Menyimpan ${ke.uppercase()}", 0.4f)
+        k.tahap(kata("Menyimpan ${ke.uppercase()}", "Saving ${ke.uppercase()}"), 0.4f)
         val arg = when (ke) {
             "webp" -> listOf("-c:v", "libwebp_anim", "-lossless", "0", "-q:v", "80", "-loop", "0")
             "gif" -> listOf("-filter_complex", "[0:v]split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a", "-fps_mode", "vfr", "-loop", "0")
@@ -288,7 +288,7 @@ object UbahGambar {
     private fun pdf(k: Kerja, asal: File): File {
         PDFBoxResourceLoader.init(k.ctx)
         val g = siap(k, asal)
-        k.tahap("Menyimpan PDF", 0.6f)
+        k.tahap(kata("Menyimpan PDF", "Saving PDF"), 0.6f)
         val o = k.sementara(".pdf")
         PDDocument().use { d ->
             val tegak = g.putar % 180 == 0
@@ -315,7 +315,7 @@ object UbahGambar {
 
     private fun docx(k: Kerja, asal: File): File {
         val g = siap(k, asal)
-        k.tahap("Menyimpan DOCX", 0.6f)
+        k.tahap(kata("Menyimpan DOCX", "Saving DOCX"), 0.6f)
         val tegak = g.putar % 180 == 0
         val rebah = (if (tegak) g.lebar else g.tinggi) > (if (tegak) g.tinggi else g.lebar)
         val (pw, ph) = if (rebah) 16838 to 11906 else 11906 to 16838

@@ -28,7 +28,7 @@ object UbahPdf {
 
     private fun mesin(k: Kerja, asal: File, format: String, opsi: String = ""): File {
         val o = k.sementara(".$format")
-        k.tahap("Menulis ${format.uppercase()}", -1f)
+        k.tahap(kata("Menulis ${format.uppercase()}", "Writing ${format.uppercase()}"), -1f)
         Kantor.ubah(k, asal, listOf(Kantor.Keluaran(o, format, opsi)))
         k.cekBatal()
         return o
@@ -36,7 +36,7 @@ object UbahPdf {
 
     private fun tulisan(k: Kerja, pdf: File, ke: String): List<Hasil> {
         val odt = k.sementara(".odt")
-        k.tahap("Membaca halaman", 0.03f)
+        k.tahap(kata("Membaca halaman", "Reading the pages"), 0.03f)
         var gambarSaja = false
         buka(k, pdf) { p, f ->
             var huruf = 0
@@ -47,8 +47,8 @@ object UbahPdf {
             gambarSaja = huruf < 20
         }
         k.cekBatal()
-        if (gambarSaja && ke == "txt") throw Galat("PDF ini hasil pindaian, jadi tidak ada teks yang bisa diambil.")
-        val catatan = if (gambarSaja) "PDF hasil pindaian, isinya tetap berupa gambar" else ""
+        if (gambarSaja && ke == "txt") throw Galat(kata("PDF ini hasil pindaian, jadi tidak ada teks yang bisa diambil.", "This PDF is a scan, so it has no text to extract."))
+        val catatan = if (gambarSaja) kata("PDF hasil pindaian, isinya tetap berupa gambar", "Scanned PDF, its pages stay as images") else ""
         val o = when (ke) {
             "odt" -> odt
             "md" -> k.sementara(".md").also { Markdown.tulis(odt, it, k::cekBatal) }
@@ -58,9 +58,9 @@ object UbahPdf {
     }
 
     private fun tabel(k: Kerja, pdf: File, ke: String): List<Hasil> {
-        k.tahap("Mencari tabel", 0.03f)
+        k.tahap(kata("Mencari tabel", "Looking for tables"), 0.03f)
         val buku: Buku = buka(k, pdf) { p, f -> PdfKeTabel(p.dok, p, f) { v -> k.cekBatal(); k.kemajuan(0.03f + 0.85f * v) }.baca() }
-        if (buku.kosong) throw Galat("PDF ini tidak berisi teks yang bisa dijadikan tabel.")
+        if (buku.kosong) throw Galat(kata("PDF ini tidak berisi teks yang bisa dijadikan tabel.", "This PDF has no text that can be turned into a table."))
         val o = k.sementara(if (ke == "csv") ".csv" else ".xlsx")
         o.outputStream().use { if (ke == "csv") buku.keCsv(it) else buku.keXlsx(it) }
         return listOf(k.simpan(if (ke == "csv" || ke == "xlsx") o else mesin(k, o, ke), "${k.dasar}.$ke"))
@@ -68,14 +68,14 @@ object UbahPdf {
 
     private fun salindia(k: Kerja, pdf: File, ke: String): List<Hasil> {
         val odp = k.sementara(".odp")
-        k.tahap("Membaca halaman", 0.03f)
+        k.tahap(kata("Membaca halaman", "Reading the pages"), 0.03f)
         buka(k, pdf) { p, f -> odp.outputStream().use { o -> PdfKeOdp(p.dok, p, f) { v -> k.cekBatal(); k.kemajuan(0.03f + 0.85f * v) }.tulis(o) } }
         return listOf(k.simpan(if (ke == "odp") odp else mesin(k, odp, ke), "${k.dasar}.$ke"))
     }
 
     /** Tiap halaman menjadi satu gambar 200 titik per inci. */
     fun gambar(k: Kerja, pdf: File, ke: String): List<Hasil> {
-        k.tahap("Menggambar halaman", 0.05f)
+        k.tahap(kata("Menggambar halaman", "Drawing the pages"), 0.05f)
         return buka(k, pdf) { p, _ ->
             val n = p.dok.numberOfPages
             val digit = n.toString().length
@@ -89,7 +89,7 @@ object UbahPdf {
                 b.recycle()
                 k.kemajuan(0.05f + 0.92f * (i + 1) / n)
                 val nama = if (n == 1) "${k.dasar}.$ke" else "${k.dasar} ${(i + 1).toString().padStart(digit, '0')}.$ke"
-                k.simpan(f, nama, if (n == 1) "" else "$n halaman", if (n == 1) "" else k.dasar, 0f, 0f).also { f.delete() }
+                k.simpan(f, nama, if (n == 1) "" else kata("$n halaman", "$n pages"), if (n == 1) "" else k.dasar, 0f, 0f).also { f.delete() }
             }
         }
     }

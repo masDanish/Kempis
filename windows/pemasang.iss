@@ -21,7 +21,7 @@ AppPublisher=Danish Dhiahurrahman
 AppPublisherURL=https://github.com/masDanish/Kempis
 AppSupportURL=https://github.com/masDanish/Kempis/issues
 VersionInfoVersion={#Versi}
-VersionInfoDescription=Pemasang Kempis
+VersionInfoDescription=Kempis Setup
 DefaultDirName={autopf}\Kempis
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
@@ -47,17 +47,19 @@ UninstallDisplayIcon={app}\kempis.exe
 UninstallDisplayName=Kempis
 OutputDir={#Hasil}
 OutputBaseFilename=Kempis-{#Versi}-Windows
+; Mengikuti bahasa Windows. Selain bahasa Indonesia, dipakai yang pertama di daftar, yaitu bahasa Inggris.
 ShowLanguageDialog=no
 
 [Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "id"; MessagesFile: "compiler:Default.isl"
 
 [LangOptions]
-LanguageName=Bahasa Indonesia
-LanguageID=$0421
+id.LanguageName=Bahasa Indonesia
+id.LanguageID=$0421
 
 [Tasks]
-Name: "desktop"; Description: "Buat pintasan di desktop"
+Name: "desktop"; Description: "{cm:CreateDesktopIcon}"
 
 [Files]
 Source: "{#Rilis}\*"; DestDir: "{app}"; Excludes: "\mesin"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -76,7 +78,7 @@ Name: "{autoprograms}\Kempis"; Filename: "{app}\kempis.exe"
 Name: "{autodesktop}\Kempis"; Filename: "{app}\kempis.exe"; Tasks: desktop
 
 [Run]
-Filename: "{app}\kempis.exe"; Description: "Buka Kempis"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\kempis.exe"; Description: "{cm:LaunchProgram,Kempis}"; Flags: nowait postinstall skipifsilent
 
 ; Hanya setelan dan berkas sementara. Hasil di folder Downloads tidak disentuh.
 [UninstallDelete]
@@ -86,111 +88,115 @@ Type: filesandordirs; Name: "{localappdata}\Kempis"
 Root: HKCU; Subkey: "Software\Kempis"; Flags: uninsdeletekey dontcreatekey
 
 [Messages]
-SetupAppTitle=Pasang
-SetupWindowTitle=Pasang %1
-UninstallAppTitle=Hapus
-UninstallAppFullTitle=Hapus %1
-ConfirmTitle=Konfirmasi
-ErrorTitle=Gagal
-InformationTitle=Informasi
-SetupFileCorrupt=Berkas pemasangnya rusak. Unduh lagi dari halaman rilis Kempis.
-SetupFileCorruptOrWrongVer=Berkas pemasangnya rusak. Unduh lagi dari halaman rilis Kempis.
-SetupAlreadyRunning=Pemasangnya sudah berjalan.
-WinVersionTooLowError=Kempis membutuhkan %1 versi %2 atau yang lebih baru.
-OnlyOnTheseArchitectures=Kempis hanya berjalan di Windows 64-bit.
-ErrorCreatingDir=Folder "%1" tidak bisa dibuat
-ExitSetupTitle=Batalkan pemasangan
-ExitSetupMessage=Kempis belum terpasang. Pemasangnya bisa dibuka lagi kapan saja.%n%nKeluar sekarang?
-ButtonBack=< &Kembali
-ButtonNext=&Lanjut >
-ButtonInstall=&Pasang
-ButtonOK=OK
-ButtonCancel=Batal
-ButtonYes=&Ya
-ButtonYesToAll=Ya untuk &semua
-ButtonNo=&Tidak
-ButtonNoToAll=T&idak untuk semua
-ButtonFinish=&Selesai
-ButtonBrowse=&Telusuri...
-ButtonWizardBrowse=T&elusuri...
-ButtonNewFolder=&Folder baru
-ClickNext=Klik Lanjut untuk meneruskan, atau Batal untuk keluar.
-BrowseDialogTitle=Pilih folder
-BrowseDialogLabel=Pilih folder dari daftar, lalu klik OK.
-NewFolderName=Folder baru
-WelcomeLabel1=Pasang [name]
-WelcomeLabel2=[name/ver] akan dipasang di komputer ini.%n%nSemua komponennya sudah ada di dalam berkas ini, jadi pemasangannya tidak membutuhkan internet.
-WizardSelectDir=Lokasi pemasangan
-SelectDirDesc=Di mana [name] akan dipasang?
-SelectDirLabel3=[name] akan dipasang di folder berikut.
-SelectDirBrowseLabel=Klik Lanjut untuk meneruskan, atau Telusuri untuk memilih folder lain.
-DiskSpaceGBLabel=Dibutuhkan ruang kosong paling sedikit [gb] GB.
-DiskSpaceMBLabel=Dibutuhkan ruang kosong paling sedikit [mb] MB.
-InvalidPath=Tulis lokasi lengkap beserta huruf drive, misalnya:%n%nC:\Aplikasi\Kempis
-InvalidDrive=Drive yang dipilih tidak ada atau tidak bisa dibuka. Pilih yang lain.
-DiskSpaceWarningTitle=Ruang tidak cukup
-DiskSpaceWarning=Dibutuhkan ruang kosong %1 KB, tetapi di drive ini hanya tersisa %2 KB.%n%nTetap lanjutkan?
-DirNameTooLong=Nama folder atau lokasinya terlalu panjang.
-InvalidDirName=Nama foldernya tidak sah.
-DirExistsTitle=Folder sudah ada
-DirExists=Folder:%n%n%1%n%nsudah ada. Tetap pasang di sana?
-DirDoesntExistTitle=Folder belum ada
-DirDoesntExist=Folder:%n%n%1%n%nbelum ada. Buat folder itu?
-WizardSelectTasks=Pilihan tambahan
-SelectTasksDesc=Apa lagi yang perlu disiapkan?
-SelectTasksLabel2=Pilih yang diinginkan, lalu klik Lanjut.
-WizardReady=Siap memasang
-ReadyLabel1=[name] siap dipasang di komputer ini.
-ReadyLabel2a=Klik Pasang untuk mulai, atau Kembali untuk mengubah pilihan.
-ReadyLabel2b=Klik Pasang untuk mulai.
-ReadyMemoDir=Lokasi:
-ReadyMemoTasks=Pilihan tambahan:
-WizardPreparing=Bersiap memasang
-PreparingDesc=Menyiapkan pemasangan [name].
-CannotContinue=Pemasangan tidak bisa dilanjutkan. Klik Batal untuk keluar.
-ApplicationsFound=Aplikasi berikut sedang memakai berkas yang akan diperbarui. Sebaiknya izinkan pemasang menutupnya.
-ApplicationsFound2=Aplikasi berikut sedang memakai berkas yang akan diperbarui. Sebaiknya izinkan pemasang menutupnya.
-CloseApplications=&Tutup aplikasinya otomatis
-DontCloseApplications=&Jangan ditutup
-ErrorCloseApplications=Tidak semua aplikasi bisa ditutup otomatis. Tutup dulu Kempis sebelum melanjutkan.
-WizardInstalling=Memasang
-InstallingLabel=Tunggu sebentar, [name] sedang dipasang.
-FinishedHeadingLabel=[name] sudah terpasang
-FinishedLabelNoIcons=[name] siap dipakai.
-FinishedLabel=[name] siap dipakai. Pintasannya ada di menu Start.
-ClickFinish=Klik Selesai untuk menutup.
-SetupAborted=Pemasangan tidak selesai.%n%nPerbaiki masalahnya, lalu jalankan pemasang ini lagi.
-AbortRetryIgnoreSelectAction=Pilih tindakan
-AbortRetryIgnoreRetry=&Coba lagi
-AbortRetryIgnoreIgnore=&Abaikan dan lanjutkan
-AbortRetryIgnoreCancel=Batalkan pemasangan
-RetryCancelSelectAction=Pilih tindakan
-RetryCancelRetry=&Coba lagi
-RetryCancelCancel=Batal
-StatusClosingApplications=Menutup aplikasi...
-StatusCreateDirs=Membuat folder...
-StatusExtractFiles=Menyalin berkas...
-StatusCreateIcons=Membuat pintasan...
-StatusCreateRegistryEntries=Menyimpan setelan...
-StatusSavingUninstall=Menyimpan catatan penghapusan...
-StatusRunProgram=Menyelesaikan...
-StatusRollback=Mengembalikan perubahan...
-ErrorExecutingProgram=Tidak bisa menjalankan:%n%1
-ErrorReadingSource=Gagal membaca berkas sumber:
-ErrorCopying=Gagal menyalin berkas:
-ErrorReplacingExistingFile=Gagal mengganti berkas yang sudah ada:
-ErrorRenamingTemp=Gagal mengganti nama berkas di folder tujuan:
-ErrorCreatingTemp=Gagal membuat berkas di folder tujuan:
-UninstallNotFound=Berkas "%1" tidak ada, jadi penghapusan tidak bisa dilakukan.
-ConfirmUninstall=Hapus %1 dari komputer ini?%n%nHasil di folder Downloads tidak ikut dihapus.
-UninstallStatusLabel=Tunggu sebentar, %1 sedang dihapus.
-UninstalledAll=%1 sudah dihapus dari komputer ini.
-UninstalledMost=%1 sudah dihapus.%n%nSebagian berkas tidak bisa dihapus dan boleh dihapus sendiri.
-WizardUninstalling=Menghapus
-StatusUninstalling=Menghapus %1...
-ShutdownBlockReasonInstallingApp=Memasang %1.
-ShutdownBlockReasonUninstallingApp=Menghapus %1.
+en.WelcomeLabel2=This will install [name/ver] on your computer.%n%nEverything it needs is already in this file, so no internet connection is required.
+en.ConfirmUninstall=Remove %1 from this computer?%n%nYour results in the Downloads folder will not be removed.
+en.UninstalledMost=%1 was removed.%n%nSome files could not be removed. You can delete them yourself.
+id.SetupAppTitle=Pasang
+id.SetupWindowTitle=Pasang %1
+id.UninstallAppTitle=Hapus
+id.UninstallAppFullTitle=Hapus %1
+id.ConfirmTitle=Konfirmasi
+id.ErrorTitle=Gagal
+id.InformationTitle=Informasi
+id.SetupFileCorrupt=Berkas pemasangnya rusak. Unduh lagi dari halaman rilis Kempis.
+id.SetupFileCorruptOrWrongVer=Berkas pemasangnya rusak. Unduh lagi dari halaman rilis Kempis.
+id.SetupAlreadyRunning=Pemasangnya sudah berjalan.
+id.WinVersionTooLowError=Kempis membutuhkan %1 versi %2 atau yang lebih baru.
+id.OnlyOnTheseArchitectures=Kempis hanya berjalan di Windows 64-bit.
+id.ErrorCreatingDir=Folder "%1" tidak bisa dibuat
+id.ExitSetupTitle=Batalkan pemasangan
+id.ExitSetupMessage=Kempis belum terpasang. Pemasangnya bisa dibuka lagi kapan saja.%n%nKeluar sekarang?
+id.ButtonBack=< &Kembali
+id.ButtonNext=&Lanjut >
+id.ButtonInstall=&Pasang
+id.ButtonOK=OK
+id.ButtonCancel=Batal
+id.ButtonYes=&Ya
+id.ButtonYesToAll=Ya untuk &semua
+id.ButtonNo=&Tidak
+id.ButtonNoToAll=T&idak untuk semua
+id.ButtonFinish=&Selesai
+id.ButtonBrowse=&Telusuri...
+id.ButtonWizardBrowse=T&elusuri...
+id.ButtonNewFolder=&Folder baru
+id.ClickNext=Klik Lanjut untuk meneruskan, atau Batal untuk keluar.
+id.BrowseDialogTitle=Pilih folder
+id.BrowseDialogLabel=Pilih folder dari daftar, lalu klik OK.
+id.NewFolderName=Folder baru
+id.WelcomeLabel1=Pasang [name]
+id.WelcomeLabel2=[name/ver] akan dipasang di komputer ini.%n%nSemua komponennya sudah ada di dalam berkas ini, jadi pemasangannya tidak membutuhkan internet.
+id.WizardSelectDir=Lokasi pemasangan
+id.SelectDirDesc=Di mana [name] akan dipasang?
+id.SelectDirLabel3=[name] akan dipasang di folder berikut.
+id.SelectDirBrowseLabel=Klik Lanjut untuk meneruskan, atau Telusuri untuk memilih folder lain.
+id.DiskSpaceGBLabel=Dibutuhkan ruang kosong paling sedikit [gb] GB.
+id.DiskSpaceMBLabel=Dibutuhkan ruang kosong paling sedikit [mb] MB.
+id.InvalidPath=Tulis lokasi lengkap beserta huruf drive, misalnya:%n%nC:\Aplikasi\Kempis
+id.InvalidDrive=Drive yang dipilih tidak ada atau tidak bisa dibuka. Pilih yang lain.
+id.DiskSpaceWarningTitle=Ruang tidak cukup
+id.DiskSpaceWarning=Dibutuhkan ruang kosong %1 KB, tetapi di drive ini hanya tersisa %2 KB.%n%nTetap lanjutkan?
+id.DirNameTooLong=Nama folder atau lokasinya terlalu panjang.
+id.InvalidDirName=Nama foldernya tidak sah.
+id.DirExistsTitle=Folder sudah ada
+id.DirExists=Folder:%n%n%1%n%nsudah ada. Tetap pasang di sana?
+id.DirDoesntExistTitle=Folder belum ada
+id.DirDoesntExist=Folder:%n%n%1%n%nbelum ada. Buat folder itu?
+id.WizardSelectTasks=Pilihan tambahan
+id.SelectTasksDesc=Apa lagi yang perlu disiapkan?
+id.SelectTasksLabel2=Pilih yang diinginkan, lalu klik Lanjut.
+id.WizardReady=Siap memasang
+id.ReadyLabel1=[name] siap dipasang di komputer ini.
+id.ReadyLabel2a=Klik Pasang untuk mulai, atau Kembali untuk mengubah pilihan.
+id.ReadyLabel2b=Klik Pasang untuk mulai.
+id.ReadyMemoDir=Lokasi:
+id.ReadyMemoTasks=Pilihan tambahan:
+id.WizardPreparing=Bersiap memasang
+id.PreparingDesc=Menyiapkan pemasangan [name].
+id.CannotContinue=Pemasangan tidak bisa dilanjutkan. Klik Batal untuk keluar.
+id.ApplicationsFound=Aplikasi berikut sedang memakai berkas yang akan diperbarui. Sebaiknya izinkan pemasang menutupnya.
+id.ApplicationsFound2=Aplikasi berikut sedang memakai berkas yang akan diperbarui. Sebaiknya izinkan pemasang menutupnya.
+id.CloseApplications=&Tutup aplikasinya otomatis
+id.DontCloseApplications=&Jangan ditutup
+id.ErrorCloseApplications=Tidak semua aplikasi bisa ditutup otomatis. Tutup dulu Kempis sebelum melanjutkan.
+id.WizardInstalling=Memasang
+id.InstallingLabel=Tunggu sebentar, [name] sedang dipasang.
+id.FinishedHeadingLabel=[name] sudah terpasang
+id.FinishedLabelNoIcons=[name] siap dipakai.
+id.FinishedLabel=[name] siap dipakai. Pintasannya ada di menu Start.
+id.ClickFinish=Klik Selesai untuk menutup.
+id.SetupAborted=Pemasangan tidak selesai.%n%nPerbaiki masalahnya, lalu jalankan pemasang ini lagi.
+id.AbortRetryIgnoreSelectAction=Pilih tindakan
+id.AbortRetryIgnoreRetry=&Coba lagi
+id.AbortRetryIgnoreIgnore=&Abaikan dan lanjutkan
+id.AbortRetryIgnoreCancel=Batalkan pemasangan
+id.RetryCancelSelectAction=Pilih tindakan
+id.RetryCancelRetry=&Coba lagi
+id.RetryCancelCancel=Batal
+id.StatusClosingApplications=Menutup aplikasi...
+id.StatusCreateDirs=Membuat folder...
+id.StatusExtractFiles=Menyalin berkas...
+id.StatusCreateIcons=Membuat pintasan...
+id.StatusCreateRegistryEntries=Menyimpan setelan...
+id.StatusSavingUninstall=Menyimpan catatan penghapusan...
+id.StatusRunProgram=Menyelesaikan...
+id.StatusRollback=Mengembalikan perubahan...
+id.ErrorExecutingProgram=Tidak bisa menjalankan:%n%1
+id.ErrorReadingSource=Gagal membaca berkas sumber:
+id.ErrorCopying=Gagal menyalin berkas:
+id.ErrorReplacingExistingFile=Gagal mengganti berkas yang sudah ada:
+id.ErrorRenamingTemp=Gagal mengganti nama berkas di folder tujuan:
+id.ErrorCreatingTemp=Gagal membuat berkas di folder tujuan:
+id.UninstallNotFound=Berkas "%1" tidak ada, jadi penghapusan tidak bisa dilakukan.
+id.ConfirmUninstall=Hapus %1 dari komputer ini?%n%nHasil di folder Downloads tidak ikut dihapus.
+id.UninstallStatusLabel=Tunggu sebentar, %1 sedang dihapus.
+id.UninstalledAll=%1 sudah dihapus dari komputer ini.
+id.UninstalledMost=%1 sudah dihapus.%n%nSebagian berkas tidak bisa dihapus dan boleh dihapus sendiri.
+id.WizardUninstalling=Menghapus
+id.StatusUninstalling=Menghapus %1...
+id.ShutdownBlockReasonInstallingApp=Memasang %1.
+id.ShutdownBlockReasonUninstallingApp=Menghapus %1.
 
 [CustomMessages]
-UninstallProgram=Hapus %1
-LaunchProgram=Buka %1
+id.CreateDesktopIcon=Buat pintasan di desktop
+id.UninstallProgram=Hapus %1
+id.LaunchProgram=Buka %1

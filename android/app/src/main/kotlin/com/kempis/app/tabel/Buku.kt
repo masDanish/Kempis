@@ -1,5 +1,6 @@
 package com.kempis.app.tabel
 
+import com.kempis.app.kata
 import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -143,7 +144,7 @@ class TulisXlsx(o: OutputStream) {
 
     /** Excel menolak nama lembar yang kembar, lebih dari 31 huruf, atau memuat tanda tertentu. */
     private fun unik(s: String): String {
-        val a = s.replace(Regex("[\\\\/?*\\[\\]:]"), " ").trim('\'', ' ').ifEmpty { "Lembar" }.take(31)
+        val a = s.replace(Regex("[\\\\/?*\\[\\]:]"), " ").trim('\'', ' ').ifEmpty { kata("Lembar", "Sheet") }.take(31)
         var h = a
         var i = 2
         while (nama.any { it.equals(h, true) }) h = a.take(27) + " " + i++

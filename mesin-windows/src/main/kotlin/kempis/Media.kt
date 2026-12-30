@@ -26,7 +26,7 @@ object Media {
         val fps = if (v.fps > 30) 30 * (v.fps / 30).pow(0.6) else v.fps.coerceAtLeast(12.0)
         val batas = (v.lebar * skala * v.tinggi * skala * fps * k.tingkat.bpp * 1.5).toLong().coerceAtLeast(250_000)
         val asli = k.berkas.ukuran * 8 / i.durasi
-        if (batas + 128_000 > asli * 0.85 && asli < batas * 0.8) throw SudahOptimal("Video ini sudah hemat. Dikompres lagi hanya akan menurunkan gambarnya.")
+        if (batas + 128_000 > asli * 0.85 && asli < batas * 0.8) throw SudahOptimal(kata("Video ini sudah hemat. Dikompres lagi hanya akan menurunkan gambarnya.", "This video is already compact. Compressing it again would only hurt the picture."))
         val maks = min(batas.toDouble(), asli * 0.75).toLong()
         k.butuhRuang((maks * i.durasi / 8 * 2).toLong())
         val saring = if (skala < 1) "scale='if(gt(iw,ih),-2,$sisi)':'if(gt(iw,ih),$sisi,-2)':flags=lanczos" else "scale=trunc(iw/2)*2:trunc(ih/2)*2"
@@ -45,7 +45,7 @@ object Media {
                 i.durasi, 0f, 0.96f,
             )
             utuh(k, f, i)
-            return k.terbitkan(f, "${k.dasar}_kecil.mp4", "video/mp4", if (skala < 1) "Resolusi menjadi ${sisi}p" else "Resolusi tetap")
+            return k.terbitkan(f, "${k.dasar}${kata("_kecil", "_small")}.mp4", "video/mp4", if (skala < 1) kata("Resolusi menjadi ${sisi}p", "Resolution reduced to ${sisi}p") else kata("Resolusi tetap", "Same resolution"))
         } finally {
             f.delete()
         }
@@ -62,7 +62,7 @@ object Media {
         val laju = (f.length() * 8 / i.durasi * 2.5).toLong().coerceAtLeast(500_000)
         val h = k.sementara(".mp4")
         try {
-            k.tahap("Menyesuaikan video", -1f)
+            k.tahap(kata("Menyesuaikan video", "Adjusting the video"), -1f)
             Ffmpeg.jalankan(
                 k,
                 listOf("-i", f.path, "-map", "0:V:0", "-map", "0:a?", "-c:v", "libx264", "-preset", "fast", "-crf", "19",
@@ -83,7 +83,7 @@ object Media {
         val i = info(k)
         val a = i.audio ?: throw IOException("Tidak ada audio")
         val laju = min(k.tingkat.audio, if (a.saluran == 1) 96_000 else Int.MAX_VALUE)
-        if (laju > k.berkas.ukuran * 8 / i.durasi * 0.85) throw SudahOptimal("Audio ini sudah hemat. Dikompres lagi hanya akan menurunkan suaranya.")
+        if (laju > k.berkas.ukuran * 8 / i.durasi * 0.85) throw SudahOptimal(kata("Audio ini sudah hemat. Dikompres lagi hanya akan menurunkan suaranya.", "This audio is already compact. Compressing it again would only hurt the sound."))
         val f = k.sementara(".m4a")
         try {
             val sampul = if (i.sampul?.kodek in setOf("mjpeg", "png")) listOf("-map", "0:v:0", "-c:v", "copy", "-disposition:v:0", "attached_pic") else listOf("-vn")
@@ -94,7 +94,7 @@ object Media {
                 i.durasi, 0f, 0.96f,
             )
             utuh(k, f, i)
-            return k.terbitkan(f, "${k.dasar}_kecil.m4a", "audio/mp4", "AAC ${laju / 1000} kbps")
+            return k.terbitkan(f, "${k.dasar}${kata("_kecil", "_small")}.m4a", "audio/mp4", "AAC ${laju / 1000} kbps")
         } finally {
             f.delete()
         }

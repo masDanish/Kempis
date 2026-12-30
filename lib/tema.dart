@@ -144,4 +144,5 @@ abstract final class Ikon {
   static const kompres = IconData(0xe43c, fontFamily: _f);
   static const bersihkan = IconData(0xe240, fontFamily: _f);
   static const kanan = IconData(0xe049, fontFamily: _f);
+  static const bahasa = IconData(0xe0fe, fontFamily: _f);
 }

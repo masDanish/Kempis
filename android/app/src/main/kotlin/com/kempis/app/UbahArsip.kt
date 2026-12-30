@@ -24,7 +24,7 @@ object UbahArsip {
     private val UTF8 = "UTF-8".toByteArray()
 
     fun jalankan(k: Kerja): List<Hasil> {
-        k.tahap("Membuka arsip", 0f)
+        k.tahap(kata("Membuka arsip", "Opening the archive"), 0f)
         val asal = k.salinan(akhir = 0.05f)
         val ke = k.berkas.ke
         try {
@@ -35,9 +35,9 @@ object UbahArsip {
             return listOf(k.simpan(o, if (ke == "tgz") "$nama.tar.gz" else "$nama.$ke"))
         } catch (e: ArchiveException) {
             val pesan = e.message.orEmpty()
-            if (pesan.contains("ncrypt") || pesan.contains("assphrase") || pesan.contains("assword")) throw Galat("Arsip ini dikunci dengan sandi.", e)
+            if (pesan.contains("ncrypt") || pesan.contains("assphrase") || pesan.contains("assword")) throw Galat(kata("Arsip ini dikunci dengan sandi.", "This archive is password-protected."), e)
             if (pesan.contains("No space")) throw RuangKurang()
-            throw Galat("Arsip ini rusak atau formatnya tidak didukung.", e)
+            throw Galat(kata("Arsip ini rusak atau formatnya tidak didukung.", "This archive is damaged or its format isn't supported."), e)
         }
     }
 
@@ -61,7 +61,7 @@ object UbahArsip {
      * sah, selain itu sebagai huruf Windows dari arsip lama.
      */
     private fun nama(e: Long): String {
-        val b = ArchiveEntry.pathname(e) ?: return "tanpa nama"
+        val b = ArchiveEntry.pathname(e) ?: return kata("tanpa nama", "unnamed")
         return try {
             Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(b)).toString()
         } catch (_: CharacterCodingException) {
@@ -73,7 +73,7 @@ object UbahArsip {
     private fun rapi(n: String) = n.replace('\\', '/').split('/').filter { it.isNotEmpty() && it != "." && it != ".." }.joinToString("/")
 
     private fun pindah(k: Kerja, asal: File, tujuan: File, ke: String) {
-        k.tahap("Memindahkan isi", 0.05f)
+        k.tahap(kata("Memindahkan isi", "Moving the contents"), 0.05f)
         // Pembuat 7z menulis lewat file sementara. Android lama tidak memberi tahu foldernya, dan tebakannya terlarang bagi aplikasi.
         Os.setenv("TMPDIR", k.ctx.cacheDir.path, true)
         val w = Archive.writeNew()
@@ -128,7 +128,7 @@ object UbahArsip {
                                 buf.flip()
                                 if (!buf.hasRemaining()) break
                                 total += buf.remaining()
-                                if (total > 4 * BATAS_UKURAN) throw Galat("Isi arsip ini terlalu besar.")
+                                if (total > 4 * BATAS_UKURAN) throw Galat(kata("Isi arsip ini terlalu besar.", "The contents of this archive are too large."))
                                 while (buf.hasRemaining()) Archive.writeData(w, buf)
                                 k.kemajuan(0.05f + 0.9f * (Archive.filterBytes(a, -1) / besar).coerceIn(0f, 1f))
                             }
@@ -140,7 +140,7 @@ object UbahArsip {
                     }
                 }
             }
-            if (jumlah == 0) throw Galat("Arsip ini kosong.")
+            if (jumlah == 0) throw Galat(kata("Arsip ini kosong.", "This archive is empty."))
             Archive.writeClose(w)
         } finally {
             Archive.writeFree(w)
@@ -165,10 +165,10 @@ object UbahArsip {
                 halaman += n to f
             }
         }
-        if (halaman.isEmpty()) throw Galat("Tidak ada gambar di dalam file ini.")
+        if (halaman.isEmpty()) throw Galat(kata("Tidak ada gambar di dalam file ini.", "There are no images in this file."))
         halaman.sortWith(compareBy { alami(it.first) })
         PDFBoxResourceLoader.init(k.ctx)
-        k.tahap("Menyusun halaman", 0.2f)
+        k.tahap(kata("Menyusun halaman", "Putting the pages together"), 0.2f)
         val o = k.sementara(".pdf")
         PDDocument(MemoryUsageSetting.setupTempFileOnly().setTempDir(k.folder)).use { d ->
             for ((i, h) in halaman.withIndex()) {

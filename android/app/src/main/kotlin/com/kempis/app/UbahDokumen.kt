@@ -16,8 +16,8 @@ object UbahDokumen {
     fun jalankan(k: Kerja): List<Hasil> {
         val e = k.berkas.ext
         val ke = k.berkas.ke
-        if (e == Kenali.TERKUNCI) throw Galat("Dokumen ini dikunci dengan sandi. Buka kuncinya dulu, lalu coba lagi.")
-        k.tahap("Membuka dokumen", -1f)
+        if (e == Kenali.TERKUNCI) throw Galat(kata("Dokumen ini dikunci dengan sandi. Buka kuncinya dulu, lalu coba lagi.", "This document is password-protected. Unlock it first, then try again."))
+        k.tahap(kata("Membuka dokumen", "Opening the document"), -1f)
         return when (e) {
             in Format.DATA -> data(k, ke)
             in Format.TABEL -> tabel(k, k.salinan(akhir = 0.02f), ke)
@@ -33,12 +33,12 @@ object UbahDokumen {
 
     private fun mesin(k: Kerja, asal: File, format: String, opsi: String = ""): File {
         val o = k.sementara(".$format")
-        k.tahap("Mengubah ke ${format.uppercase()}", -1f)
+        k.tahap(kata("Mengubah ke ${format.uppercase()}", "Converting to ${format.uppercase()}"), -1f)
         try {
             Kantor.ubah(k, asal, listOf(Kantor.Keluaran(o, format, opsi)))
         } catch (e: IOException) {
             if (ruangHabis(e)) throw e
-            throw Galat("Dokumen ini tidak bisa dibuka. Mungkin rusak atau dikunci dengan sandi.", e)
+            throw Galat(kata("Dokumen ini tidak bisa dibuka. Mungkin rusak atau dikunci dengan sandi.", "This document can't be opened. It may be damaged or password-protected."), e)
         }
         k.cekBatal()
         return o
@@ -92,7 +92,7 @@ object UbahDokumen {
     /** Tiap lembar menjadi satu CSV. Mengembalikan nama lembar dan filenya. */
     private fun csv(k: Kerja, asal: File): List<Pair<String, File>> {
         val ods = mesin(k, asal, "ods")
-        k.tahap("Membaca lembar kerja", -1f)
+        k.tahap(kata("Membaca lembar kerja", "Reading the sheets"), -1f)
         val f = ArrayList<Pair<String, File>>()
         var w: java.io.Writer? = null
         try {
@@ -107,7 +107,7 @@ object UbahDokumen {
             w?.close()
         }
         ods.delete()
-        return f.filter { it.second.length() > 0 }.ifEmpty { throw Galat("Tabel ini kosong.") }
+        return f.filter { it.second.length() > 0 }.ifEmpty { throw Galat(kata("Tabel ini kosong.", "This table is empty.")) }
     }
 
     private fun salindia(k: Kerja, asal: File, ke: String): List<Hasil> = when (ke) {
@@ -145,7 +145,7 @@ object UbahDokumen {
         }
         val x = k.sementara(".xlsx")
         val penuh = keXlsx(k, csv, x)
-        val catatan = if (penuh) "Dipotong di ${TulisXlsx.BARIS_MAKS} baris, batas Excel" else ""
+        val catatan = if (penuh) kata("Dipotong di ${TulisXlsx.BARIS_MAKS} baris, batas Excel", "Cut off at ${TulisXlsx.BARIS_MAKS} rows, Excel's limit") else ""
         return if (ke == "xlsx") simpan(k, x, ke, catatan) else tabel(k, x, ke)
     }
 
@@ -177,12 +177,12 @@ object UbahDokumen {
                 }
             }
         }
-        if (n == 0) throw Galat("File ini kosong.")
+        if (n == 0) throw Galat(kata("File ini kosong.", "This file is empty."))
         val gaya = angka.mapIndexed { i, a -> a.gaya(angka.filterIndexed { j, _ -> j != i }) }
         var lebih = false
         tujuan.outputStream().use { o ->
             val x = TulisXlsx(o)
-            x.mulai("Lembar1", lebar)
+            x.mulai(kata("Lembar1", "Sheet1"), lebar)
             var m = 0
             csv.inputStream().use { i ->
                 Csv.teks(i).use { r ->

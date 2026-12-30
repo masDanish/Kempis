@@ -1,5 +1,6 @@
 package com.kempis.app.pdf
 
+import com.kempis.app.kata
 import com.kempis.app.tabel.Buku
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import java.io.File
@@ -26,7 +27,7 @@ class PdfKeTabel(
             // Hanya disambung bila tabelnya langsung berlanjut di awal halaman.
             val sambungan = lembar != null && pertama in 0..1 && kolomAkhir?.let { sama(it, batas(blok[pertama] as Tabel)) } == true
             if (!sambungan) {
-                lembar = buku.lembar("Halaman ${h.nomor + 1}")
+                lembar = buku.lembar("${kata("Halaman", "Page")} ${h.nomor + 1}")
                 kepalaAkhir = null
                 kisi = null
             }

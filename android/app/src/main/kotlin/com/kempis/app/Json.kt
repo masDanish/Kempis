@@ -77,11 +77,11 @@ object Json {
                 for (x in daftar) baris += LinkedHashMap<String, String>().also { rata(x, "", it) }
             }
         } catch (e: IOException) {
-            throw Galat("Isi JSON ini tidak lengkap atau salah tulis.", e)
+            throw Galat(kata("Isi JSON ini tidak lengkap atau salah tulis.", "This JSON is incomplete or has a syntax error."), e)
         } catch (e: IllegalStateException) {
-            throw Galat("Isi JSON ini tidak lengkap atau salah tulis.", e)
+            throw Galat(kata("Isi JSON ini tidak lengkap atau salah tulis.", "This JSON is incomplete or has a syntax error."), e)
         }
-        if (baris.isEmpty()) throw Galat("JSON ini tidak berisi data.")
+        if (baris.isEmpty()) throw Galat(kata("JSON ini tidak berisi data.", "This JSON has no data in it."))
         for (b in baris) for (k in b.keys) kolom.putIfAbsent(k, kolom.size)
         val w = o.bufferedWriter()
         w.write("\uFEFF")

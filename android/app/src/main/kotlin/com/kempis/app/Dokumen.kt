@@ -36,7 +36,7 @@ object Pdf {
         try {
             k.buka().use { i -> asal.outputStream().use { o -> k.salin(i, o, k.berkas.ukuran, 0f, 0.1f) } }
             val memori = MemoryUsageSetting.setupTempFileOnly().setTempDir(k.folder)
-            val terkunci = "PDF ini terkunci, jadi tidak diubah."
+            val terkunci = kata("PDF ini terkunci, jadi tidak diubah.", "This PDF is locked, so it was not changed.")
             val terbuka = try {
                 PDDocument.load(asal, memori)
             } catch (_: InvalidPasswordException) {
@@ -45,7 +45,7 @@ object Pdf {
             terbuka.use { doc ->
                 if (doc.isEncrypted) throw SudahOptimal(terkunci)
                 if (doc.signatureDictionaries.isNotEmpty()) {
-                    throw SudahOptimal("PDF ini bertanda tangan digital. Mengubahnya akan membatalkan tanda tangan itu.")
+                    throw SudahOptimal(kata("PDF ini bertanda tangan digital. Mengubahnya akan membatalkan tanda tangan itu.", "This PDF is digitally signed. Changing it would invalidate the signature."))
                 }
                 val semua = doc.document.objects.mapNotNull { it.`object` as? COSStream }
                     .filter { it.getCOSName(COSName.SUBTYPE) == COSName.IMAGE }
@@ -71,7 +71,7 @@ object Pdf {
                 doc.save(baru)
             }
             k.cekBatal()
-            return k.terbitkan(baru, "${k.dasar}_kecil.pdf", "application/pdf", "Teks tetap tajam")
+            return k.terbitkan(baru, "${k.dasar}${kata("_kecil", "_small")}.pdf", "application/pdf", kata("Teks tetap tajam", "Text stays sharp"))
         } finally {
             asal.delete()
             baru.delete()
@@ -150,7 +150,7 @@ object Paket {
                         k.cekBatal()
                         val e = zi.nextEntry ?: break
                         if (e.name.startsWith("_xmlsignatures/") || e.name == "META-INF/documentsignatures.xml") {
-                            throw SudahOptimal("Dokumen ini bertanda tangan digital, jadi tidak diubah.")
+                            throw SudahOptimal(kata("Dokumen ini bertanda tangan digital, jadi tidak diubah.", "This document is digitally signed, so it was not changed."))
                         }
                         isi++
                         val ext = e.name.substringAfterLast('.', "").lowercase()
@@ -186,7 +186,7 @@ object Paket {
             }
             if (isi == 0) throw IOException("Bukan paket dokumen")
             val mime = k.berkas.mime.ifEmpty { "application/octet-stream" }
-            return k.terbitkan(f, "${k.dasar}_kecil.${k.ext}", mime, "Tetap bisa diedit")
+            return k.terbitkan(f, "${k.dasar}${kata("_kecil", "_small")}.${k.ext}", mime, kata("Tetap bisa diedit", "Still editable"))
         } finally {
             f.delete()
         }

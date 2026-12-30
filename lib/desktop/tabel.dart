@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../bahasa.dart';
 import '../bagian.dart';
 import '../model.dart';
 import '../tema.dart';
@@ -52,11 +53,11 @@ class Tabel extends StatelessWidget {
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: w.garis))),
             child: Row(
               children: [
-                Expanded(child: kepala('Nama')),
-                if (u > 0) SizedBox(width: u, child: kepala('Ukuran', kanan: true)),
+                Expanded(child: kepala(kata('Nama', 'Name'))),
+                if (u > 0) SizedBox(width: u, child: kepala(kata('Ukuran', 'Size'), kanan: true)),
                 if (t > 0) ...[
                   if (tugas == Tugas.ubah) const SizedBox(width: 20),
-                  SizedBox(width: t, child: kepala(tugas == Tugas.kompres ? 'Hasil' : 'Ubah ke', kanan: tugas == Tugas.kompres)),
+                  SizedBox(width: t, child: kepala(tugas == Tugas.kompres ? kata('Hasil', 'Result') : kata('Ubah ke', 'Convert to'), kanan: tugas == Tugas.kompres)),
                 ],
                 const SizedBox(width: 20),
                 SizedBox(width: s, child: kepala('Status')),
@@ -103,7 +104,7 @@ class _BarisTabelState extends State<_BarisTabel> {
     final b = widget.b;
     return switch (b.status) {
       Status.selesai => [
-        if (b.hasilJumlah > 1) '${b.hasilJumlah} file',
+        if (b.hasilJumlah > 1) jumlahFile(b.hasilJumlah),
         if (b.hasilNama != null && b.hasilJumlah < 2 && b.hasilNama != b.nama) b.hasilNama!,
         if (b.catatan.isNotEmpty) b.catatan,
       ].join(', '),
@@ -210,15 +211,15 @@ class _BarisTabelState extends State<_BarisTabel> {
     Text teks(String x, [Color? c]) => Text(x, maxLines: 1, overflow: TextOverflow.ellipsis, style: isi13.copyWith(color: c ?? w.kedua));
     final kompres = b.tugas == Tugas.kompres;
     return switch (b.status) {
-      Status.menunggu => teks('Siap'),
-      Status.antre => teks('Menunggu giliran'),
-      Status.batal => teks('Dibatalkan'),
-      Status.gagal => teks('Gagal', w.salah),
-      Status.optimal => teks('Sudah kecil'),
+      Status.menunggu => teks(kata('Siap', 'Ready')),
+      Status.antre => teks(kata('Menunggu giliran', 'Waiting its turn')),
+      Status.batal => teks(kata('Dibatalkan', 'Canceled')),
+      Status.gagal => teks(kata('Gagal', 'Failed'), w.salah),
+      Status.optimal => teks(kata('Sudah kecil', 'Already small')),
       Status.proses => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          teks('${b.tahap.isEmpty ? 'Menyiapkan' : b.tahap}${b.kemajuan < 0 ? '' : ' ${(b.kemajuan * 100).floor()}%'}'),
+          teks('${b.tahap.isEmpty ? kata('Menyiapkan', 'Preparing') : b.tahap}${b.kemajuan < 0 ? '' : ' ${(b.kemajuan * 100).floor()}%'}'),
           const SizedBox(height: 5),
           Pita(nilai: b.kemajuan, id: b.id),
         ],
@@ -228,7 +229,7 @@ class _BarisTabelState extends State<_BarisTabel> {
         children: [
           Row(
             children: [
-              Expanded(child: teks('Sudah terdownload')),
+              Expanded(child: teks(kata('Sudah terdownload', 'Saved'))),
               Text('−${hemat(b.ukuran, b.hasilUkuran)}%', style: isi13.copyWith(fontWeight: FontWeight.w600, color: w.jingga)),
             ],
           ),
@@ -240,7 +241,7 @@ class _BarisTabelState extends State<_BarisTabel> {
         children: [
           Icon(Ikon.centang, size: 16, color: w.jingga),
           const SizedBox(width: 6),
-          Expanded(child: teks('Sudah terdownload')),
+          Expanded(child: teks(kata('Sudah terdownload', 'Saved'))),
         ],
       ),
     };
@@ -254,9 +255,9 @@ class _BarisTabelState extends State<_BarisTabel> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (b.selesai) IkonKecil(Ikon.folder, 'Tampilkan di folder', () => t.tampilkan(b)),
-          if (b.status == Status.gagal && b.ext != 'terkunci' || b.status == Status.batal) IkonKecil(Ikon.ulang, 'Coba lagi', () => t.ulang(b)),
-          IkonKecil(Ikon.tutup, b.aktif ? 'Batalkan' : 'Keluarkan dari daftar', () => t.keluarkan(b)),
+          if (b.selesai) IkonKecil(Ikon.folder, kata('Tampilkan di folder', 'Show in folder'), () => t.tampilkan(b)),
+          if (b.status == Status.gagal && b.ext != 'terkunci' || b.status == Status.batal) IkonKecil(Ikon.ulang, kata('Coba lagi', 'Try again'), () => t.ulang(b)),
+          IkonKecil(Ikon.tutup, b.aktif ? kata('Batalkan', 'Cancel') : kata('Keluarkan dari daftar', 'Remove from list'), () => t.keluarkan(b)),
         ],
       ),
     );

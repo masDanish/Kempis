@@ -53,7 +53,7 @@ class Kerja(val ctx: Context, val berkas: Berkas, val tingkat: Tingkat, private 
             if (r < 0) break
             ke.write(buf, 0, r)
             n += r
-            if (n > BATAS_UKURAN) throw Galat("Ukurannya melebihi 5 GB.")
+            if (n > BATAS_UKURAN) throw Galat(kata("Ukurannya melebihi 5 GB.", "It is larger than 5 GB."))
             if (total > 0) kemajuan(awal + (akhir - awal) * (n.toFloat() / total))
         }
     }
@@ -77,7 +77,7 @@ class Kerja(val ctx: Context, val berkas: Berkas, val tingkat: Tingkat, private 
     fun terbitkan(f: File, nama: String, mime: String, catatan: String = ""): Hasil {
         val besar = f.length()
         if (besar <= 0L) throw IOException("Hasil kosong")
-        if (besar > berkas.ukuran * 0.95) throw SudahOptimal("File ini sudah kecil. File asli dibiarkan apa adanya.")
+        if (besar > berkas.ukuran * 0.95) throw SudahOptimal(kata("File ini sudah kecil. File asli dibiarkan apa adanya.", "This file is already small. The original was left as it is."))
         butuhRuang(besar)
         return tulis(nama, mime, catatan, berkas.ukuran) { out -> f.inputStream().use { salin(it, out, besar, 0.97f, 1f) } }
     }
@@ -99,16 +99,16 @@ class Kerja(val ctx: Context, val berkas: Berkas, val tingkat: Tingkat, private 
     /** Ditulis dengan nama sementara dulu, jadi file yang setengah jadi tidak pernah terlihat sebagai hasil. */
     fun tulis(nama: String, mime: String, catatan: String, batas: Long = Long.MAX_VALUE, folder: String = "", isi: (OutputStream) -> Unit): Hasil {
         val dir = Setelan.hasil().let { if (folder.isEmpty()) it else File(it, folder) }
-        if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) throw Galat("Folder hasil tidak bisa dibuat. Pilih folder lain.")
+        if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) throw Galat(kata("Folder hasil tidak bisa dibuat. Pilih folder lain.", "The output folder can't be created. Choose another folder."))
         val sementara = try {
             File.createTempFile(".kempis", ".tmp", dir)
         } catch (e: IOException) {
-            throw Galat("Tidak bisa menulis ke folder hasil. Pilih folder lain.", e)
+            throw Galat(kata("Tidak bisa menulis ke folder hasil. Pilih folder lain.", "Can't write to the output folder. Choose another folder."), e)
         }
         try {
             sementara.outputStream().use(isi)
             val besar = sementara.length()
-            if (besar >= batas) throw SudahOptimal("File ini sudah terkompres. File asli dibiarkan apa adanya.")
+            if (besar >= batas) throw SudahOptimal(kata("File ini sudah terkompres. File asli dibiarkan apa adanya.", "This file is already compressed. The original was left as it is."))
             val f = synchronized(Setelan) {
                 (0..9999).firstNotNullOf { n -> File(dir, bernomor(nama, n)).takeIf { !it.exists() } }.also { Files.move(sementara.toPath(), it.toPath(), StandardCopyOption.ATOMIC_MOVE) }
             }

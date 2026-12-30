@@ -35,7 +35,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- Tombol Bagikan di YouTube, TikTok, dan aplikasi lain mengirim tautannya ke sini. -->
-            <intent-filter android:label="Unduh dengan Kempis">
+            <intent-filter android:label="@string/unduh_dengan">
                 <action android:name="android.intent.action.SEND"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="text/plain"/>

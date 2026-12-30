@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'bahasa.dart';
 import 'model.dart';
 import 'tema.dart';
 
@@ -213,7 +214,7 @@ class _Pelukis extends CustomPainter {
     );
     _kotak(c, 122, 150, 76, 22, w.kertas, 3);
     _kotak(c, 122, 150, 6, 22, w.pita, 1);
-    _tulis(c, 'Unduhan', const Offset(163, 161), _tulisanKertas);
+    _tulis(c, kata('Unduhan', 'Downloads'), const Offset(163, 161), _tulisanKertas);
   }
 
   // ---- Rol cetak: masuk sebagai PDF, keluar sebagai DOCX.

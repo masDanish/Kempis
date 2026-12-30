@@ -4,6 +4,7 @@ package com.kempis.app
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
@@ -22,9 +23,14 @@ class LayananKerja : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onConfigurationChanged(baru: Configuration) {
+        super.onConfigurationChanged(baru)
+        Pilihan.muat(this)
+    }
+
     override fun onCreate() {
         super.onCreate()
-        Pemberitahuan.siapkan(this)
+        Pilihan.muat(this)
         bersihkanSisa()
     }
 
@@ -162,12 +168,12 @@ class LayananKerja : Service() {
     }
 
     private fun pesan(b: Berkas, e: Throwable): String = when {
-        ruangHabis(e) -> "Ruang penyimpanan HP tidak cukup. Kosongkan dulu, lalu coba lagi."
+        ruangHabis(e) -> kata("Ruang penyimpanan HP tidak cukup. Kosongkan dulu, lalu coba lagi.", "There isn't enough storage space. Free some up, then try again.")
         e is Galat -> e.message!!
-        e is OutOfMemoryError -> "File ini terlalu besar untuk memori HP."
-        e is SecurityException || e is java.io.FileNotFoundException -> "File tidak bisa dibuka lagi. Pilih ulang filenya."
-        b.tugas == Tugas.UNDUH -> "Unduhannya gagal disimpan. Coba lagi."
-        else -> "File ini tidak bisa diproses. Mungkin rusak. File asli tidak berubah."
+        e is OutOfMemoryError -> kata("File ini terlalu besar untuk memori HP.", "This file is too large for this phone's memory.")
+        e is SecurityException || e is java.io.FileNotFoundException -> kata("File tidak bisa dibuka lagi. Pilih ulang filenya.", "The file can't be opened anymore. Choose it again.")
+        b.tugas == Tugas.UNDUH -> kata("Unduhannya gagal disimpan. Coba lagi.", "The download couldn't be saved. Try again.")
+        else -> kata("File ini tidak bisa diproses. Mungkin rusak. File asli tidak berubah.", "This file can't be processed. It may be damaged. The original was not changed.")
     }
 
     companion object {

@@ -1,5 +1,6 @@
 package com.kempis.app.pdf
 
+import com.kempis.app.kata
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -43,13 +44,13 @@ class PembacaPdf(ctx: Context, asal: File, private val folder: File, private val
         dok = try {
             PDDocument.load(asal, "", MemoryUsageSetting.setupMixed(48L shl 20).setTempDir(folder))
         } catch (e: InvalidPasswordException) {
-            throw Galat("PDF ini dikunci dengan sandi. Buka kuncinya dulu, lalu coba lagi.", e)
+            throw Galat(kata("PDF ini dikunci dengan sandi. Buka kuncinya dulu, lalu coba lagi.", "This PDF is password-protected. Unlock it first, then try again."), e)
         } catch (e: IOException) {
-            throw Galat("PDF ini rusak dan tidak bisa dibuka.", e)
+            throw Galat(kata("PDF ini rusak dan tidak bisa dibuka.", "This PDF is damaged and can't be opened."), e)
         }
         if (dok.numberOfPages == 0) {
             dok.close()
-            throw Galat("PDF ini tidak punya halaman.")
+            throw Galat(kata("PDF ini tidak punya halaman.", "This PDF has no pages."))
         }
         gambar = buka(asal) ?: try {
             val rapi = File(folder, "rapi.pdf")

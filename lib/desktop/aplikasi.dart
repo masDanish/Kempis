@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../bahasa.dart';
 import '../bagian.dart';
 import '../mesin.dart';
 import '../model.dart';
@@ -14,25 +15,51 @@ import 'mesin_kerja.dart';
 import 'tabel.dart';
 
 /// Komponen yang ikut dibawa versi Windows.
-const _komponen = [
+List<(String, String, String)> get _komponen => [
   ('Instrument Sans', '', 'InstrumentSans-OFL.txt'),
   ('Geist Mono', '', 'GeistMono-OFL.txt'),
   ('Lucide', '', 'lucide-ISC.txt'),
   (
     'LibreOffice',
-    'Versi 26.8.4 untuk Windows, dipakai mengubah dokumen dan menggambar halaman PDF. Lisensinya Mozilla Public License 2.0, teksnya ada di '
-        'https://mozilla.org/MPL/2.0/\n\nKode sumbernya ada di https://www.libreoffice.org/about-us/source-code/',
+    kata(
+      'Versi 26.8.4 untuk Windows, dipakai mengubah dokumen dan menggambar halaman PDF. Lisensinya Mozilla Public License 2.0, teksnya ada di '
+          'https://mozilla.org/MPL/2.0/\n\nKode sumbernya ada di https://www.libreoffice.org/about-us/source-code/',
+      'Version 26.8.4 for Windows, used to convert documents and to draw PDF pages. Licensed under the Mozilla Public License 2.0, available at '
+          'https://mozilla.org/MPL/2.0/\n\nThe source code is at https://www.libreoffice.org/about-us/source-code/',
+    ),
     '',
   ),
-  ('yt-dlp', 'Dipakai mengunduh dari situs video. Dilepas ke domain publik lewat Unlicense, https://github.com/yt-dlp/yt-dlp', ''),
-  ('Deno', 'Dipakai yt-dlp untuk membaca halaman YouTube. Lisensi MIT, https://github.com/denoland/deno', 'Deno-MIT.txt'),
-  ('FFmpeg', 'Rakitan Windows dari https://www.gyan.dev/ffmpeg/builds/, dipakai mengolah video, audio, dan gambar. Kode sumbernya ada di https://ffmpeg.org', 'GPL-3.0.txt'),
-  ('OpenJDK', 'Rakitan Microsoft versi 21. Lisensinya GPL 2 dengan Classpath Exception, teksnya ada di folder mesin\\java\\legal. Kode sumbernya ada di https://github.com/microsoft/openjdk-jdk21u', ''),
-  ('PDFBox, ExifInterface, Gson, Commons Logging, JNA, dan Kotlin', '', 'Apache-2.0.txt'),
-  ('kXML dan JSON-java', 'kXML berlisensi BSD, https://github.com/kobjects/kxml2. JSON-java dilepas ke domain publik, https://github.com/stleary/JSON-java', ''),
+  ('yt-dlp', '${kata('Dipakai mengunduh dari situs video. Dilepas ke domain publik lewat Unlicense', 'Used to download from video sites. Released into the public domain under the Unlicense')}, https://github.com/yt-dlp/yt-dlp', ''),
+  ('Deno', '${kata('Dipakai yt-dlp untuk membaca halaman YouTube. Lisensi MIT', 'Used by yt-dlp to read YouTube pages. MIT License')}, https://github.com/denoland/deno', 'Deno-MIT.txt'),
+  (
+    'FFmpeg',
+    kata(
+      'Rakitan Windows dari https://www.gyan.dev/ffmpeg/builds/, dipakai mengolah video, audio, dan gambar. Kode sumbernya ada di https://ffmpeg.org',
+      'Windows build from https://www.gyan.dev/ffmpeg/builds/, used to process video, audio, and images. The source code is at https://ffmpeg.org',
+    ),
+    'GPL-3.0.txt',
+  ),
+  (
+    'OpenJDK',
+    kata(
+      'Rakitan Microsoft versi 21. Lisensinya GPL 2 dengan Classpath Exception, teksnya ada di folder mesin\\java\\legal. Kode sumbernya ada di https://github.com/microsoft/openjdk-jdk21u',
+      'Microsoft build, version 21. Licensed under GPL 2 with the Classpath Exception, available in the mesin\\java\\legal folder. The source code is at https://github.com/microsoft/openjdk-jdk21u',
+    ),
+    '',
+  ),
+  (kata('PDFBox, ExifInterface, Gson, Commons Logging, JNA, dan Kotlin', 'PDFBox, ExifInterface, Gson, Commons Logging, JNA, and Kotlin'), '', 'Apache-2.0.txt'),
+  (
+    kata('kXML dan JSON-java', 'kXML and JSON-java'),
+    kata(
+      'kXML berlisensi BSD, https://github.com/kobjects/kxml2. JSON-java dilepas ke domain publik, https://github.com/stleary/JSON-java',
+      'kXML is under the BSD license, https://github.com/kobjects/kxml2. JSON-java is in the public domain, https://github.com/stleary/JSON-java',
+    ),
+    '',
+  ),
 ];
 
 void mulaiDesktop(List<String> arg) {
+  pilihanBahasa = SimpananBahasa.baca();
   LicenseRegistry.addLicense(() async* {
     for (final (nama, sumber, berkas) in _komponen) {
       final teks = berkas.isEmpty ? '' : await rootBundle.loadString('assets/lisensi/$berkas');
@@ -63,8 +90,8 @@ class AplikasiDesktop extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Kempis',
     debugShowCheckedModeBanner: false,
-    locale: const Locale('id'),
-    supportedLocales: const [Locale('id')],
+    locale: bahasaKini,
+    supportedLocales: const [Locale('id'), Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: _tema(Brightness.light),
     darkTheme: _tema(Brightness.dark),
@@ -80,10 +107,10 @@ class BerandaDesktop extends StatefulWidget {
   State<BerandaDesktop> createState() => _BerandaDesktopState();
 }
 
-const _nama = {
-  Tugas.kompres: (Ikon.kompres, 'Kompres'),
-  Tugas.unduh: (Ikon.unduh, 'Unduh'),
-  Tugas.ubah: (Ikon.ubah, 'Ubah format'),
+Map<Tugas, (IconData, String)> get _nama => {
+  Tugas.kompres: (Ikon.kompres, kata('Kompres', 'Compress')),
+  Tugas.unduh: (Ikon.unduh, kata('Unduh', 'Download')),
+  Tugas.ubah: (Ikon.ubah, kata('Ubah format', 'Convert')),
 };
 
 class _BerandaDesktopState extends State<BerandaDesktop> {
@@ -110,8 +137,11 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
     super.initState();
     ambilGambar = (id) => _mesin.gambar(id);
     Jendela.dengar(_dariJendela);
+    ikutiPerangkat(_kirimBahasa);
     _mulai();
   }
+
+  void _kirimBahasa() => _mesin.kirim('bahasa', {'bahasa': bahasaKini.languageCode});
 
   Future<void> _mulai() async {
     await _mesin.mulai();
@@ -190,15 +220,15 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
   void _kabari(Tugas t, List<Berkas> isi) {
     final jadi = isi.yang(Status.selesai), gagal = isi.yang(Status.gagal).length;
     if (jadi.isEmpty) {
-      Jendela.kabar(gagal > 0 ? '$gagal file gagal' : 'Sudah kecil', gagal > 0 ? isi.yang(Status.gagal).last.catatan : 'File aslinya dibiarkan apa adanya.');
+      Jendela.kabar(gagal > 0 ? kata('$gagal file gagal', '${jumlahFile(gagal)} failed') : kata('Sudah kecil', 'Already small'), gagal > 0 ? isi.yang(Status.gagal).last.catatan : kata('File aslinya dibiarkan apa adanya.', 'The original was left as it is.'));
       return;
     }
-    final apa = jadi.length == 1 ? jadi.first.hasilNama ?? jadi.first.nama : '${jadi.length} file';
+    final apa = jadi.length == 1 ? jadi.first.hasilNama ?? jadi.first.nama : jumlahFile(jadi.length);
     Jendela.kabar(
-      'Sudah terdownload',
+      kata('Sudah terdownload', 'Saved'),
       [
-        t == Tugas.kompres ? '$apa, ${hemat(isi.asli, isi.hasil)}% lebih kecil' : apa,
-        if (gagal > 0) '$gagal gagal',
+        t == Tugas.kompres ? kata('$apa, ${hemat(isi.asli, isi.hasil)}% lebih kecil', '$apa, ${hemat(isi.asli, isi.hasil)}% smaller') : apa,
+        if (gagal > 0) kata('$gagal gagal', '$gagal failed'),
       ].join(', '),
     );
   }
@@ -214,17 +244,17 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
     if (!mounted || r is! Map) return;
     String nama(String k) {
       final n = (r[k] as List? ?? const []).cast<String>();
-      return n.length > 4 ? '${n.take(3).join(', ')}, dan ${n.length - 3} lainnya' : n.join(', ');
+      return n.length > 4 ? kata('${n.take(3).join(', ')}, dan ${n.length - 3} lainnya', '${n.take(3).join(', ')}, and ${n.length - 3} more') : n.join(', ');
     }
 
     final pesan = [
-      for (final (k, awalan) in const [
-        ('terlaluBesar', 'Lebih dari 5 GB, tidak ditambahkan'),
-        ('tidakTerbaca', 'Tidak bisa dibaca'),
-        ('belumDidukung', 'Formatnya belum bisa diubah'),
+      for (final (k, awalan) in [
+        ('terlaluBesar', kata('Lebih dari 5 GB, tidak ditambahkan', 'Larger than 5 GB, not added')),
+        ('tidakTerbaca', kata('Tidak bisa dibaca', "Can't be read")),
+        ('belumDidukung', kata('Formatnya belum bisa diubah', "This format can't be converted yet")),
       ])
         if (nama(k).isNotEmpty) '$awalan: ${nama(k)}',
-      if (r['dipotong'] == true) 'Hanya 2.000 file pertama yang ditambahkan',
+      if (r['dipotong'] == true) kata('Hanya 2.000 file pertama yang ditambahkan', 'Only the first 2,000 files were added'),
     ];
     if (pesan.isNotEmpty) _pesan(pesan.join('\n'));
   }
@@ -232,12 +262,12 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
   Future<void> _pilih() async => _tambah(await Jendela.pilihFile());
 
   Future<void> _pilihFolder() async {
-    final f = await Jendela.pilihFolder('Tambahkan semua file di folder ini');
+    final f = await Jendela.pilihFolder(kata('Tambahkan semua file di folder ini', 'Add every file in this folder'));
     if (f != null) await _tambah([f]);
   }
 
   Future<void> _gantiFolder() async {
-    final f = await Jendela.pilihFolder('Simpan hasil ke folder ini');
+    final f = await Jendela.pilihFolder(kata('Simpan hasil ke folder ini', 'Save results to this folder'));
     if (f != null) await _setFolder(f);
   }
 
@@ -247,7 +277,7 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
   }
 
   Future<void> _bukaFolder() async {
-    if (_folder != null && !await Jendela.buka(_folder!)) _pesan('Folder hasil tidak ditemukan');
+    if (_folder != null && !await Jendela.buka(_folder!)) _pesan(kata('Folder hasil tidak ditemukan', 'The output folder was not found'));
   }
 
   Future<void> _unduh() async {
@@ -264,7 +294,7 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
     final t = (await Clipboard.getData('text/plain'))?.text;
     final tautan = t == null ? null : await _mesin.kirim('tautan', {'teks': t});
     if (!mounted) return;
-    if (tautan is! String) return _pesan('Belum ada file atau tautan yang disalin');
+    if (tautan is! String) return _pesan(kata('Belum ada file atau tautan yang disalin', 'No file or link has been copied yet'));
     setState(() {
       _tab = Tugas.unduh;
       _tautan.text = tautan;
@@ -292,7 +322,7 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
     final j = b.selesai ? b.hasilJalur : b.asal;
     if (j == null) return;
     if (b.selesai && b.hasilJumlah > 1) return Jendela.tampilkan(j);
-    if (!await Jendela.buka(j)) _pesan('File ini tidak bisa dibuka. Mungkin sudah dipindahkan, atau belum ada aplikasi untuk membukanya.');
+    if (!await Jendela.buka(j)) _pesan(kata('File ini tidak bisa dibuka. Mungkin sudah dipindahkan, atau belum ada aplikasi untuk membukanya.', "This file can't be opened. It may have been moved, or no app can open it."));
   }
 
   void _tampilkan(Berkas b) {
@@ -359,11 +389,11 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
       constraints: const BoxConstraints(minWidth: 220),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: w.garis)),
       items: [
-        if (ids.length == 1 && b.selesai) satu('Buka hasil', () => _buka(b), 'Enter'),
-        if (ids.length == 1 && (b.hasilJalur ?? b.asal) != null) satu(b.selesai ? 'Tampilkan hasil di folder' : 'Tampilkan di folder', () => _tampilkan(b)),
-        if (ids.length == 1 && b.tugas == Tugas.unduh && b.tautan.isNotEmpty) satu('Salin tautan', () => Clipboard.setData(ClipboardData(text: b.tautan))),
-        if (ulang.isNotEmpty) satu(ulang.length == 1 ? 'Coba lagi' : 'Coba lagi ${ulang.length} file', () => _ulang(ulang)),
-        satu(b.aktif ? 'Batalkan' : 'Keluarkan dari daftar', () => _keluarkan(ids), 'Delete'),
+        if (ids.length == 1 && b.selesai) satu(kata('Buka hasil', 'Open result'), () => _buka(b), 'Enter'),
+        if (ids.length == 1 && (b.hasilJalur ?? b.asal) != null) satu(b.selesai ? kata('Tampilkan hasil di folder', 'Show result in folder') : kata('Tampilkan di folder', 'Show in folder'), () => _tampilkan(b)),
+        if (ids.length == 1 && b.tugas == Tugas.unduh && b.tautan.isNotEmpty) satu(kata('Salin tautan', 'Copy link'), () => Clipboard.setData(ClipboardData(text: b.tautan))),
+        if (ulang.isNotEmpty) satu(ulang.length == 1 ? kata('Coba lagi', 'Try again') : kata('Coba lagi ${ulang.length} file', 'Try ${ulang.length} files again'), () => _ulang(ulang)),
+        satu(b.aktif ? kata('Batalkan', 'Cancel') : kata('Keluarkan dari daftar', 'Remove from list'), () => _keluarkan(ids), 'Delete'),
       ],
     );
     f?.call();
@@ -387,14 +417,14 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
           backgroundColor: w.kartu,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: w.garis)),
-          title: Text('Masih ada $n pekerjaan yang berjalan', style: Teks.isi.copyWith(fontSize: 18, fontWeight: FontWeight.w500, color: w.tulisan)),
+          title: Text(kata('Masih ada $n pekerjaan yang berjalan', '${n == 1 ? '1 job is' : '$n jobs are'} still running'), style: Teks.isi.copyWith(fontSize: 18, fontWeight: FontWeight.w500, color: w.tulisan)),
           content: SizedBox(
             width: 360,
-            child: Text('Kalau Kempis ditutup sekarang, pekerjaan itu dihentikan. File asli dan hasil yang sudah jadi tetap aman.', style: Teks.keterangan.copyWith(color: w.kedua)),
+            child: Text(kata('Kalau Kempis ditutup sekarang, pekerjaan itu dihentikan. File asli dan hasil yang sudah jadi tetap aman.', 'If you close Kempis now, that work stops. Your originals and finished results are safe.'), style: Teks.keterangan.copyWith(color: w.kedua)),
           ),
           actions: [
-            TombolDesktop('Hentikan dan tutup', () => Navigator.pop(context, true)),
-            TombolDesktop('Lanjutkan pekerjaan', () => Navigator.pop(context, false), utama: true),
+            TombolDesktop(kata('Hentikan dan tutup', 'Stop and close'), () => Navigator.pop(context, true)),
+            TombolDesktop(kata('Lanjutkan pekerjaan', 'Keep working'), () => Navigator.pop(context, false), utama: true),
           ],
         ),
       );
@@ -461,7 +491,17 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
           children: [
             Row(
               children: [
-                _Sisi(aktif: _tab, semua: _k.semua, pindah: _pindah),
+                _Sisi(
+                  aktif: _tab,
+                  semua: _k.semua,
+                  pindah: _pindah,
+                  bahasa: (b) {
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    SimpananBahasa.tulis(b);
+                    gantiBahasa(b);
+                    _kirimBahasa();
+                  },
+                ),
                 Expanded(
                   child: Container(
                     decoration: BoxDecoration(color: w.kartu, border: Border(left: BorderSide(color: w.garis))),
@@ -494,7 +534,7 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
                 ),
               ],
             ),
-            if (_seret) _Jatuhkan(_tab == Tugas.ubah ? 'Lepaskan untuk diubah formatnya' : 'Lepaskan untuk dikompres'),
+            if (_seret) _Jatuhkan(_tab == Tugas.ubah ? kata('Lepaskan untuk diubah formatnya', 'Drop to convert') : kata('Lepaskan untuk dikompres', 'Drop to compress')),
           ],
         ),
       ),
@@ -512,18 +552,18 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
               children: [
                 Expanded(child: _isianTautan()),
                 const SizedBox(width: 8),
-                TombolDesktop('Unduh', _tautan.text.trim().isEmpty ? null : _unduh, utama: true, ikon: Ikon.unduh, pintas: 'Enter'),
+                TombolDesktop(kata('Unduh', 'Download'), _tautan.text.trim().isEmpty ? null : _unduh, utama: true, ikon: Ikon.unduh, pintas: 'Enter'),
                 const SizedBox(width: 8),
-                TombolDesktop('Kosongkan', isi.any((b) => !b.aktif) ? () => _mesin.kirim('hapus', {'tugas': _tab.name}) : null, ikon: Ikon.bersihkan),
+                TombolDesktop(kata('Kosongkan', 'Clear'), isi.any((b) => !b.aktif) ? () => _mesin.kirim('hapus', {'tugas': _tab.name}) : null, ikon: Ikon.bersihkan),
               ],
             )
           : Row(
               children: [
-                TombolDesktop('Tambah file', _pilih, ikon: Ikon.tambah, pintas: 'Ctrl+O'),
+                TombolDesktop(kata('Tambah file', 'Add files'), _pilih, ikon: Ikon.tambah, pintas: 'Ctrl+O'),
                 const SizedBox(width: 8),
-                TombolDesktop('Tambah folder', _pilihFolder, ikon: Ikon.folder, pintas: 'Ctrl+Shift+O'),
+                TombolDesktop(kata('Tambah folder', 'Add folder'), _pilihFolder, ikon: Ikon.folder, pintas: 'Ctrl+Shift+O'),
                 const Spacer(),
-                TombolDesktop('Kosongkan', isi.any((b) => !b.aktif) ? () => _mesin.kirim('hapus', {'tugas': _tab.name}) : null, ikon: Ikon.bersihkan),
+                TombolDesktop(kata('Kosongkan', 'Clear'), isi.any((b) => !b.aktif) ? () => _mesin.kirim('hapus', {'tugas': _tab.name}) : null, ikon: Ikon.bersihkan),
               ],
             ),
     );
@@ -542,7 +582,7 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
         style: isi13.copyWith(color: w.tulisan),
         textAlignVertical: TextAlignVertical.center,
         decoration: InputDecoration(
-          hintText: 'Tempel tautan video di sini',
+          hintText: kata('Tempel tautan video di sini', 'Paste a video link here'),
           hintStyle: isi13.copyWith(color: w.redup),
           isDense: true,
           visualDensity: VisualDensity.standard,
@@ -551,7 +591,7 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
           enabledBorder: tepi(w.tulisan.withValues(alpha: .18), 1),
           focusedBorder: tepi(w.tulisan, 1.5),
           suffixIconConstraints: const BoxConstraints(minHeight: 28, minWidth: 32),
-          suffixIcon: _tautan.text.isEmpty ? null : IkonKecil(Ikon.tutup, 'Kosongkan tautan', () => setState(_tautan.clear)),
+          suffixIcon: _tautan.text.isEmpty ? null : IkonKecil(Ikon.tutup, kata('Kosongkan tautan', 'Clear link'), () => setState(_tautan.clear)),
         ),
       ),
     );
@@ -595,26 +635,26 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
               padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
               children: [
                 if (_tab == Tugas.kompres) ...[
-                  judul('Kualitas'),
+                  judul(kata('Kualitas', 'Quality')),
                   for (final t in Tingkat.values)
                     PilihanBulat(
                       judul: t.judul,
                       jelas: switch (t) {
-                        Tingkat.tinggi => 'Nyaris tidak terlihat bedanya, resolusi foto dan video tetap',
-                        Tingkat.seimbang => 'Jauh lebih kecil dan tetap tajam, video maksimal 1080p',
-                        Tingkat.kecil => 'Untuk dikirim lewat chat, video maksimal 720p dan foto 2560 piksel',
+                        Tingkat.tinggi => kata('Nyaris tidak terlihat bedanya, resolusi foto dan video tetap', 'Almost no visible difference, photos and videos keep their resolution'),
+                        Tingkat.seimbang => kata('Jauh lebih kecil dan tetap tajam, video maksimal 1080p', 'Much smaller and still sharp, videos up to 1080p'),
+                        Tingkat.kecil => kata('Untuk dikirim lewat chat, video maksimal 720p dan foto 2560 piksel', 'For sending in chats, videos up to 720p and photos up to 2560 pixels'),
                       },
                       aktif: t == _tingkat,
                       tekan: () => setState(() => _tingkat = t),
                     ),
                 ],
                 if (_tab == Tugas.unduh) ...[
-                  judul('Simpan sebagai'),
+                  judul(kata('Simpan sebagai', 'Save as')),
                   for (final s in Simpan.values)
                     PilihanBulat(judul: s.judul, jelas: s == _simpan ? s.jelas : null, aktif: s == _simpan, tekan: () => setState(() => _simpan = s)),
                 ],
                 if (jenis.isNotEmpty) ...[
-                  judul('Ubah semua ke'),
+                  judul(kata('Ubah semua ke', 'Convert all to')),
                   for (final MapEntry(key: ext, value: b) in jenis.entries)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
@@ -642,14 +682,14 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
                     ),
                 ],
                 if (_tab == Tugas.ubah && jenis.isEmpty) ...[
-                  judul('Format tujuan'),
+                  judul(kata('Format tujuan', 'Convert to')),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('Muncul di sini setelah ada file yang menunggu diubah.', style: Teks.kecil.copyWith(color: w.redup)),
+                    child: Text(kata('Muncul di sini setelah ada file yang menunggu diubah.', 'Shown here once files are waiting to be converted.'), style: Teks.kecil.copyWith(color: w.redup)),
                   ),
                 ],
                 const SizedBox(height: 22),
-                judul('Simpan ke'),
+                judul(kata('Simpan ke', 'Save to')),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Column(
@@ -664,9 +704,9 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
                         spacing: 6,
                         runSpacing: 6,
                         children: [
-                          TombolDesktop('Ganti', _gantiFolder),
-                          TombolDesktop('Buka', _bukaFolder),
-                          if (_folder != _bawaan) TombolDesktop('Kembalikan', () => _setFolder(null)),
+                          TombolDesktop(kata('Ganti', 'Change'), _gantiFolder),
+                          TombolDesktop(kata('Buka', 'Open'), _bukaFolder),
+                          if (_folder != _bawaan) TombolDesktop(kata('Kembalikan', 'Reset'), () => _setFolder(null)),
                         ],
                       ),
                     ],
@@ -681,9 +721,9 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(border: Border(top: BorderSide(color: w.garis))),
               child: menunggu.isEmpty && jalan
-                  ? TombolDesktop('Batalkan semua', () => _mesin.kirim('batal', {'tugas': _tab.name}), lebar: true)
+                  ? TombolDesktop(kata('Batalkan semua', 'Cancel all'), () => _mesin.kirim('batal', {'tugas': _tab.name}), lebar: true)
                   : TombolDesktop(
-                      '${_tab == Tugas.kompres ? 'Kompres' : 'Ubah'}${menunggu.isEmpty ? '' : ' ${menunggu.length} file'}',
+                      '${_tab == Tugas.kompres ? kata('Kompres', 'Compress') : kata('Ubah', 'Convert')}${menunggu.isEmpty ? '' : ' ${jumlahFile(menunggu.length)}'}',
                       menunggu.isEmpty || _mati ? null : _kerjakan,
                       utama: true,
                       lebar: true,
@@ -703,10 +743,11 @@ class _BerandaDesktopState extends State<BerandaDesktop> {
 }
 
 class _Sisi extends StatelessWidget {
-  const _Sisi({required this.aktif, required this.semua, required this.pindah});
+  const _Sisi({required this.aktif, required this.semua, required this.pindah, required this.bahasa});
   final Tugas aktif;
   final List<Berkas> semua;
   final ValueChanged<Tugas> pindah;
+  final ValueChanged<String> bahasa;
 
   @override
   Widget build(BuildContext context) {
@@ -730,6 +771,7 @@ class _Sisi extends StatelessWidget {
           const SizedBox(height: 6),
           for (final (i, t) in Tugas.values.indexed) _satu(context, t, i + 1),
           const Spacer(),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: _TombolBahasa(bahasa)),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
             child: InkWell(
@@ -738,7 +780,7 @@ class _Sisi extends StatelessWidget {
               onTap: () => showLicensePage(context: context, applicationName: 'Kempis'),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                child: Text('Lisensi komponen', style: Teks.kecil.copyWith(color: w.redup)),
+                child: Text(kata('Lisensi komponen', 'Component licenses'), style: Teks.kecil.copyWith(color: w.redup)),
               ),
             ),
           ),
@@ -787,12 +829,75 @@ class _Sisi extends StatelessWidget {
                     if (jalan > 0)
                       Padding(
                         padding: const EdgeInsets.only(right: 12),
-                        child: Text('$jalan', semanticsLabel: '$jalan sedang berjalan', style: Teks.mono.copyWith(fontSize: 12, color: w.jingga)),
+                        child: Text('$jalan', semanticsLabel: kata('$jalan sedang berjalan', '$jalan in progress'), style: Teks.mono.copyWith(fontSize: 12, color: w.jingga)),
                       ),
                   ],
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bahasa yang sedang dipakai. Daftarnya muncul tepat di atas tombolnya.
+class _TombolBahasa extends StatelessWidget {
+  const _TombolBahasa(this.ganti);
+  final ValueChanged<String> ganti;
+
+  Future<void> _buka(BuildContext context) async {
+    final w = context.w;
+    final kotak = context.findRenderObject()! as RenderBox;
+    final layar = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final di = kotak.localToGlobal(Offset(12, -32.0 * semuaBahasa.length - 12), ancestor: layar);
+    final b = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(di.dx, di.dy, layar.size.width - di.dx, 0),
+      color: w.kartu,
+      surfaceTintColor: Colors.transparent,
+      menuPadding: const EdgeInsets.symmetric(vertical: 4),
+      constraints: const BoxConstraints(minWidth: 210),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: w.garis)),
+      items: [
+        for (final b in semuaBahasa)
+          PopupMenuItem(
+            value: b,
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Expanded(child: Text(namaBahasa(b), style: isi13.copyWith(color: w.tulisan))),
+                if (b == pilihanBahasa) Icon(Ikon.centang, size: 16, color: w.jingga),
+              ],
+            ),
+          ),
+      ],
+    );
+    if (b != null && b != pilihanBahasa) ganti(b);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.w;
+    final kini = namaBahasa(bahasaKini.languageCode);
+    return Semantics(
+      button: true,
+      label: '${kata('Bahasa', 'Language')}, $kini',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        hoverColor: w.tulisan.withValues(alpha: .05),
+        onTap: () => _buka(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            children: [
+              Icon(Ikon.bahasa, size: 14, color: w.redup),
+              const SizedBox(width: 8),
+              Expanded(child: Text(kini, maxLines: 1, overflow: TextOverflow.ellipsis, style: Teks.kecil.copyWith(color: w.redup))),
+            ],
           ),
         ),
       ),
@@ -815,12 +920,12 @@ class _Ringkasan extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Ruang yang dihemat', style: isi13.copyWith(color: w.kedua)),
+          Text(kata('Ruang yang dihemat', 'Space saved'), style: isi13.copyWith(color: w.kedua)),
           Text(ukuranTeks(asli - hasil), style: Teks.judul.copyWith(letterSpacing: -.6, color: w.tulisan)),
           const SizedBox(height: 10),
           Pita(nilai: asli > 0 ? hasil / asli : 0, kempis: true, tebal: 8),
           const SizedBox(height: 8),
-          Text('${ukuranTeks(asli)} menjadi ${ukuranTeks(hasil)}, ${hemat(asli, hasil)}% lebih kecil', style: Teks.kecil.copyWith(color: w.kedua)),
+          Text(kata('${ukuranTeks(asli)} menjadi ${ukuranTeks(hasil)}, ${hemat(asli, hasil)}% lebih kecil', '${ukuranTeks(asli)} to ${ukuranTeks(hasil)}, ${hemat(asli, hasil)}% smaller'), style: Teks.kecil.copyWith(color: w.kedua)),
         ],
       ),
     );
@@ -837,13 +942,17 @@ class _Status extends StatelessWidget {
     final w = context.w;
     int n(Status s) => isi.yang(s).length;
     final total = isi.fold(0, (a, b) => a + b.ukuran);
+    final unduhan = tugas == Tugas.unduh;
     final bagian = [
-      isi.isEmpty ? 'Belum ada ${tugas == Tugas.unduh ? 'unduhan' : 'file'}' : '${isi.length} ${tugas == Tugas.unduh ? 'unduhan' : 'file'}',
+      if (isi.isEmpty)
+        unduhan ? kata('Belum ada unduhan', 'No downloads yet') : kata('Belum ada file', 'No files yet')
+      else
+        unduhan ? kata('${isi.length} unduhan', isi.length == 1 ? '1 download' : '${isi.length} downloads') : jumlahFile(isi.length),
       if (total > 0) ukuranTeks(total),
-      if (n(Status.proses) + n(Status.antre) > 0) '${n(Status.proses) + n(Status.antre)} berjalan',
-      if (n(Status.selesai) > 0) '${n(Status.selesai)} selesai',
-      if (n(Status.optimal) > 0) '${n(Status.optimal)} sudah kecil',
-      if (n(Status.gagal) > 0) '${n(Status.gagal)} gagal',
+      if (n(Status.proses) + n(Status.antre) > 0) '${n(Status.proses) + n(Status.antre)} ${kata('berjalan', 'running')}',
+      if (n(Status.selesai) > 0) '${n(Status.selesai)} ${kata('selesai', 'finished')}',
+      if (n(Status.optimal) > 0) '${n(Status.optimal)} ${kata('sudah kecil', 'already small')}',
+      if (n(Status.gagal) > 0) '${n(Status.gagal)} ${kata('gagal', 'failed')}',
     ];
     return Container(
       height: 30,
@@ -874,9 +983,9 @@ class _MesinMati extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text('Mesin Kempis berhenti. File asli tidak berubah. Kalau terjadi terus, pasang ulang Kempis.', style: isi13.copyWith(color: w.salah)),
+            child: Text(kata('Mesin Kempis berhenti. File asli tidak berubah. Kalau terjadi terus, pasang ulang Kempis.', 'The Kempis engine stopped. Your originals were not changed. If this keeps happening, reinstall Kempis.'), style: isi13.copyWith(color: w.salah)),
           ),
-          TombolDesktop('Jalankan lagi', hidupkan),
+          TombolDesktop(kata('Jalankan lagi', 'Start again'), hidupkan),
         ],
       ),
     );
@@ -910,19 +1019,19 @@ class _Kosong extends StatelessWidget {
   final Tugas tugas;
   final VoidCallback pilih;
 
-  static const _teks = {
-    Tugas.kompres: ('Seret file ke sini', 'Foto, video, PDF, Word, atau file apa saja sampai 5 GB. File aslinya tidak diubah.', 'Pilih file'),
-    Tugas.unduh: ('Simpan video dari tautan', 'YouTube, TikTok, Instagram, Facebook, X, Pinterest, dan banyak situs lain. Unduh konten milik sendiri atau yang memang boleh disimpan.', 'Tempel tautan'),
-    Tugas.ubah: ('Seret file untuk diubah formatnya', 'PDF jadi Word, video jadi MP3, dan ratusan pasangan lain. Bekerja tanpa internet.', 'Pilih file'),
+  static Map<Tugas, (String, String, String)> get _teks => {
+    Tugas.kompres: (kata('Seret file ke sini', 'Drag files here'), kata('Foto, video, PDF, Word, atau file apa saja sampai 5 GB. File aslinya tidak diubah.', 'Photos, videos, PDFs, Word documents, or any file up to 5 GB. The originals are never changed.'), kata('Pilih file', 'Choose files')),
+    Tugas.unduh: (kata('Simpan video dari tautan', 'Save videos from a link'), kata('YouTube, TikTok, Instagram, Facebook, X, Pinterest, dan banyak situs lain. Unduh konten milik sendiri atau yang memang boleh disimpan.', 'YouTube, TikTok, Instagram, Facebook, X, Pinterest, and many other sites. Download your own content, or content you are allowed to save.'), kata('Tempel tautan', 'Paste link')),
+    Tugas.ubah: (kata('Seret file untuk diubah formatnya', 'Drag files here to convert them'), kata('PDF jadi Word, video jadi MP3, dan ratusan pasangan lain. Bekerja tanpa internet.', 'PDF to Word, video to MP3, and hundreds of other pairs. Works offline.'), kata('Pilih file', 'Choose files')),
   };
 
-  static const _format = [
-    ('Dokumen', 'PDF DOCX DOC ODT RTF TXT HTML EPUB MD'),
-    ('Tabel dan salindia', 'XLSX XLS ODS CSV JSON PPTX PPT ODP'),
-    ('Gambar', 'JPG PNG WEBP AVIF HEIC GIF BMP TIFF SVG ICO'),
+  static List<(String, String)> get _format => [
+    (kata('Dokumen', 'Documents'), 'PDF DOCX DOC ODT RTF TXT HTML EPUB MD'),
+    (kata('Tabel dan salindia', 'Spreadsheets and slides'), 'XLSX XLS ODS CSV JSON PPTX PPT ODP'),
+    (kata('Gambar', 'Images'), 'JPG PNG WEBP AVIF HEIC GIF BMP TIFF SVG ICO'),
     ('Video', 'MP4 MKV MOV WEBM AVI 3GP WMV FLV MPG'),
-    ('Suara', 'MP3 M4A WAV FLAC OGG OPUS AAC WMA AIFF'),
-    ('Arsip dan subtitel', 'ZIP 7Z RAR TAR.GZ CBZ SRT VTT ASS'),
+    (kata('Suara', 'Audio'), 'MP3 M4A WAV FLAC OGG OPUS AAC WMA AIFF'),
+    (kata('Arsip dan subtitel', 'Archives and subtitles'), 'ZIP 7Z RAR TAR.GZ CBZ SRT VTT ASS'),
   ];
 
   @override

@@ -68,7 +68,7 @@ class Kerja(
             if (r < 0) break
             ke.write(buf, 0, r)
             n += r
-            if (n > BATAS_UKURAN) throw Galat("Ukurannya melebihi 5 GB.")
+            if (n > BATAS_UKURAN) throw Galat(kata("Ukurannya melebihi 5 GB.", "It is larger than 5 GB."))
             if (total > 0) kemajuan(awal + (akhir - awal) * (n.toFloat() / total))
         }
     }
@@ -85,7 +85,7 @@ class Kerja(
     fun terbitkan(f: File, nama: String, mime: String, catatan: String = ""): Hasil {
         val besar = f.length()
         if (besar <= 0L) throw IOException("Hasil kosong")
-        if (besar > berkas.ukuran * 0.95) throw SudahOptimal("File ini sudah kecil. File asli dibiarkan apa adanya.")
+        if (besar > berkas.ukuran * 0.95) throw SudahOptimal(kata("File ini sudah kecil. File asli dibiarkan apa adanya.", "This file is already small. The original was left as it is."))
         butuhRuang(besar)
         return tulis(nama, mime, catatan, berkas.ukuran) { out -> f.inputStream().use { salin(it, out, besar, 0.97f, 1f) } }
     }
@@ -152,7 +152,7 @@ class Kerja(
         try {
             (r.openOutputStream(uri, "w") ?: throw IOException("Tidak bisa menulis hasil")).use(isi)
             val besar = r.openFileDescriptor(uri, "r")!!.use { it.statSize }
-            if (besar >= batas) throw SudahOptimal("File ini sudah terkompres. File asli dibiarkan apa adanya.")
+            if (besar >= batas) throw SudahOptimal(kata("File ini sudah terkompres. File asli dibiarkan apa adanya.", "This file is already compressed. The original was left as it is."))
             terbitkan(uri, nama, mime, folder)
             return Hasil(uri, namaTercatat(uri) ?: nama, besar, mime, catatan, folder)
         } catch (e: Throwable) {

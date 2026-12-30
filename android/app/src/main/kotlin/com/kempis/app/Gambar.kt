@@ -70,8 +70,8 @@ object Gambar {
             }
             val ext = if (!jpeg) "webp" else if (k.ext in setOf("jpg", "jpeg")) k.ext else "jpg"
             return k.terbitkan(
-                f, "${k.dasar}_kecil.$ext", if (jpeg) "image/jpeg" else "image/webp",
-                if (jpeg || k.ext == "webp") "" else "Diubah ke format WebP",
+                f, "${k.dasar}${kata("_kecil", "_small")}.$ext", if (jpeg) "image/jpeg" else "image/webp",
+                if (jpeg || k.ext == "webp") "" else kata("Diubah ke format WebP", "Changed to WebP"),
             )
         } finally {
             f.delete()

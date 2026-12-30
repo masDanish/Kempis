@@ -12,12 +12,12 @@ object UbahMedia {
     fun jalankan(k: Kerja): List<Hasil> {
         val ke = k.berkas.ke
         if (k.berkas.ext in Format.SUBTITEL) return listOf(subtitel(k, ke))
-        k.tahap("Menyiapkan file", 0f)
+        k.tahap(kata("Menyiapkan file", "Preparing the file"), 0f)
         val asal = k.salinan(akhir = 0.05f)
         val i = try {
             Ffmpeg.periksa(k.ctx, asal)
         } catch (e: IOException) {
-            throw Galat("File ini rusak atau tidak berisi audio dan video yang dikenali.", e)
+            throw Galat(kata("File ini rusak atau tidak berisi audio dan video yang dikenali.", "This file is damaged or has no audio or video that Kempis recognizes."), e)
         }
         k.cekBatal()
         return listOf(if (ke in AUDIO) audio(k, asal, i, ke) else if (ke == "gif") gif(k, asal, i) else video(k, asal, i, ke))
@@ -31,8 +31,8 @@ object UbahMedia {
     // ---- Audio
 
     private fun audio(k: Kerja, asal: File, i: Ffmpeg.Info, ke: String): Hasil {
-        val a = i.audio ?: throw Galat("Video ini tidak punya suara.")
-        k.tahap("Mengubah ke ${ke.uppercase()}")
+        val a = i.audio ?: throw Galat(kata("Video ini tidak punya suara.", "This video has no sound."))
+        k.tahap(kata("Mengubah ke ${ke.uppercase()}", "Converting to ${ke.uppercase()}"))
         val f = k.sementara(".$ke")
         val sampul = i.sampul != null && ke in setOf("mp3", "m4a", "flac")
         val salin = when (ke) {
@@ -55,7 +55,7 @@ object UbahMedia {
             "opus" -> listOf("-c:a", "libopus", "-b:a", "160k") + saluran(a, 2)
             "wma" -> listOf("-c:a", "wmav2", "-b:a", "192k") + saluran(a, 2) + maksLaju(a, 48000)
             "amr" -> listOf("-c:a", "libopencore_amrnb", "-ar", "8000", "-ac", "1", "-b:a", "12.2k")
-            else -> throw Galat("Format ${ke.uppercase()} belum didukung.")
+            else -> throw Galat(kata("Format ${ke.uppercase()} belum didukung.", "${ke.uppercase()} isn't supported yet."))
         }
         val gambar = if (sampul) listOf("-map", "0:v:0", "-c:v", "copy", "-disposition:v:0", "attached_pic") else listOf("-vn")
         val wadah = when (ke) {
@@ -73,7 +73,7 @@ object UbahMedia {
             val ulang = if (salin) listOf("-c:a", mapOf("mp3" to "libmp3lame", "flac" to "flac", "opus" to "libopus", "ogg" to "libvorbis", "wma" to "wmav2")[ke] ?: "aac") else kodek
             Ffmpeg.jalankan(k, dasar + "-vn" + ulang + wadah + f.path, i.durasi)
         }
-        return simpan(k, f, ke, if (ke == "m4r" && i.durasi > 41) "Dipotong 40 detik, batas nada dering" else "")
+        return simpan(k, f, ke, if (ke == "m4r" && i.durasi > 41) kata("Dipotong 40 detik, batas nada dering", "Cut to 40 seconds, the ringtone limit") else "")
     }
 
     private fun maksLaju(a: Ffmpeg.Aliran, maks: Int) = if (a.laju > maks) listOf("-ar", "$maks") else emptyList()
@@ -86,7 +86,7 @@ object UbahMedia {
     private const val GENAP = "scale=trunc(iw/2)*2:trunc(ih/2)*2"
 
     private fun video(k: Kerja, asal: File, i: Ffmpeg.Info, ke: String): Hasil {
-        val v = i.video ?: throw Galat("File ini tidak berisi gambar video, hanya suara. Pilih format audio.")
+        val v = i.video ?: throw Galat(kata("File ini tidak berisi gambar video, hanya suara. Pilih format audio.", "This file has sound but no picture. Choose an audio format."))
         val a = i.audio
         val f = k.sementara(".$ke")
         val biasa = v.piksel == "yuv420p" || v.piksel == "yuvj420p"
@@ -150,22 +150,22 @@ object UbahMedia {
             else -> emptyList()
         }
         val cepat = salinV && (a == null || salinA)
-        k.tahap(if (cepat) "Memindahkan ke ${ke.uppercase()}" else "Mengubah ke ${ke.uppercase()}")
+        k.tahap(if (cepat) kata("Memindahkan ke ${ke.uppercase()}", "Moving to ${ke.uppercase()}") else kata("Mengubah ke ${ke.uppercase()}", "Converting to ${ke.uppercase()}"))
         val peta = listOf("-map", "0:v:${i.aliran.filter { it.jenis == "video" }.indexOf(v)}") + if (a != null) listOf("-map", "0:a:0") else emptyList()
         val umum = listOf("-map_metadata", "0", "-dn", "-max_muxing_queue_size", "4096")
         try {
             Ffmpeg.jalankan(k, listOf("-i", asal.path) + peta + argS + argV + argA + umum + wadah + f.path, i.durasi)
         } catch (e: IOException) {
             if (ruangHabis(e)) throw e
-            if (!salinV && argS[0] == "-sn") throw Galat("Video ini tidak bisa diubah ke ${ke.uppercase()}. Coba pilih MP4.", e)
+            if (!salinV && argS[0] == "-sn") throw Galat(kata("Video ini tidak bisa diubah ke ${ke.uppercase()}. Coba pilih MP4.", "This video can't be converted to ${ke.uppercase()}. Try MP4 instead."), e)
             // Percobaan kedua: semuanya dikompres ulang, tanpa subtitel.
-            k.tahap("Mencoba cara lain", 0.05f)
+            k.tahap(kata("Mencoba cara lain", "Trying another way"), 0.05f)
             val ulangV = listOf("-vf", filter) + if (ke == "webm") listOf("-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "6", "-row-mt", "1", "-crf", "30", "-b:v", "0") else if (ke == "avi") listOf("-c:v", "mpeg4", "-vtag", "xvid", "-q:v", "3") else if (ke == "wmv") listOf("-c:v", "wmv2", "-q:v", "3") else if (ke == "mpg") listOf("-c:v", "mpeg2video", "-q:v", "3") + lajuMpeg(v) else H264
             val ulangA = if (a == null) listOf("-an") else if (ke == "webm") listOf("-c:a", "libopus") else if (ke == "avi") listOf("-c:a", "libmp3lame") else if (ke == "wmv") listOf("-c:a", "wmav2") else if (ke == "mpg") listOf("-c:a", "mp2") else listOf("-c:a", "aac", "-ar", "44100")
             Ffmpeg.jalankan(k, listOf("-fflags", "+genpts+discardcorrupt", "-i", asal.path) + peta + listOf("-sn") + ulangV + ulangA + saluran2(a) + umum + wadah + f.path, i.durasi)
         }
         utuh(k, f, i)
-        return simpan(k, f, ke, if (cepat) "Mutu sama persis" else "")
+        return simpan(k, f, ke, if (cepat) kata("Mutu sama persis", "Exactly the same quality") else "")
     }
 
     private fun saluran2(a: Ffmpeg.Aliran?) = if (a != null) listOf("-ac", "2") else emptyList()
@@ -203,17 +203,17 @@ object UbahMedia {
     }
 
     private fun gif(k: Kerja, asal: File, i: Ffmpeg.Info): Hasil {
-        val v = i.video ?: throw Galat("File ini tidak berisi gambar video.")
+        val v = i.video ?: throw Galat(kata("File ini tidak berisi gambar video.", "This file has no picture."))
         val batas = 60.0
         val lama = min(batas, if (i.durasi > 0) i.durasi else batas)
         val fps = min(if (lama > 20) 10.0 else 15.0, if (v.fps > 0) v.fps else 15.0)
         val lebar = if (lama > 20) 360 else 480
-        k.tahap("Mengubah ke GIF")
+        k.tahap(kata("Mengubah ke GIF", "Converting to GIF"))
         val f = k.sementara(".gif")
         val skala = "fps=${(fps * 100).roundToInt() / 100.0},scale='if(gt(iw,ih),min($lebar,iw),-2)':'if(gt(iw,ih),-2,min($lebar,ih))':flags=lanczos"
         val saring = "[0:v:0]${(warnaBiasa(v) + skala).joinToString(",")},split[a][b];[a]palettegen=max_colors=200:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle"
         Ffmpeg.jalankan(k, listOf("-t", "$lama", "-i", asal.path, "-filter_complex", saring, "-loop", "0", f.path), lama)
-        return simpan(k, f, "gif", if (i.durasi > batas + 1) "Berisi 60 detik pertama" else "")
+        return simpan(k, f, "gif", if (i.durasi > batas + 1) kata("Berisi 60 detik pertama", "Contains the first 60 seconds") else "")
     }
 
     // ---- Subtitel
@@ -228,7 +228,7 @@ object UbahMedia {
             Ffmpeg.jalankan(k, listOf("-i", asal.path, "-map", "0:s:0", f.path), 0.0)
         } catch (e: IOException) {
             if (ruangHabis(e)) throw e
-            throw Galat("Isi subtitel ini tidak terbaca.", e)
+            throw Galat(kata("Isi subtitel ini tidak terbaca.", "These subtitles can't be read."), e)
         }
         if (ke != "txt") return k.simpan(f, "${k.dasar}.$ke")
         val o = k.sementara(".txt")

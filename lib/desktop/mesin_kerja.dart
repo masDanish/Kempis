@@ -3,10 +3,39 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../bahasa.dart';
 import '../model.dart';
 
 /// Diganti saat pengujian.
 MesinKerja Function(void Function(Keadaan) berubah, void Function() mati) buatMesin = MesinKerja.new;
+
+/// Pilihan bahasa disimpan sendiri, bukan di setelan mesin, supaya sudah diketahui sebelum gambar pertama tampil.
+abstract final class SimpananBahasa {
+  /// Diganti saat pengujian.
+  static File? berkas = switch (Platform.environment['LOCALAPPDATA']) {
+    final String d => File('$d\\Kempis\\bahasa.txt'),
+    _ => null,
+  };
+
+  static String baca() {
+    try {
+      final b = berkas?.readAsStringSync().trim();
+      return semuaBahasa.contains(b) ? b! : '';
+    } on FileSystemException {
+      return '';
+    }
+  }
+
+  static void tulis(String b) {
+    try {
+      berkas
+        ?..parent.createSync(recursive: true)
+        ..writeAsStringSync(b);
+    } on FileSystemException {
+      // Pilihannya tetap berlaku sampai aplikasi ditutup.
+    }
+  }
+}
 
 /// Mesin kompres, unduh, dan ubah format. Jalan sebagai program terpisah, jadi file yang rusak tidak ikut
 /// menjatuhkan tampilannya. Keduanya saling mengirim satu baris JSON setiap kali.
@@ -34,6 +63,7 @@ class MesinKerja {
         '-XX:TieredStopAtLevel=4',
         '-Dfile.encoding=UTF-8',
         '-Dkempis.alat=$_folder\\alat',
+        '-Dkempis.bahasa=${bahasaKini.languageCode}',
         '-cp',
         '$_folder\\jar\\*',
         'com.kempis.app.UtamaKt',

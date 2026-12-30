@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'bahasa.dart';
 import 'bagian.dart';
 import 'model.dart';
 import 'tema.dart';
@@ -20,12 +21,12 @@ class Baris extends StatelessWidget {
 
   Future<void> _buka() async {
     final ok = await perintah.invokeMethod<bool>('buka', {'id': b.id});
-    if (ok != true) pesan('Belum ada aplikasi yang bisa membuka file ini');
+    if (ok != true) pesan(kata('Belum ada aplikasi yang bisa membuka file ini', 'No app can open this file yet'));
   }
 
   String get _nama => b.selesai
       ? b.hasilJumlah > 1
-            ? '${b.nama.contains('.') ? b.nama.substring(0, b.nama.lastIndexOf('.')) : b.nama}, ${b.hasilJumlah} file'
+            ? '${b.nama.contains('.') ? b.nama.substring(0, b.nama.lastIndexOf('.')) : b.nama}, ${jumlahFile(b.hasilJumlah)}'
             : b.hasilNama ?? b.nama
       : b.nama;
 
@@ -35,19 +36,19 @@ class Baris extends StatelessWidget {
       case Status.menunggu:
         return u;
       case Status.antre:
-        return 'Menunggu giliran';
+        return kata('Menunggu giliran', 'Waiting its turn');
       case Status.proses:
         final p = b.kemajuan < 0 ? '' : ' ${(b.kemajuan * 100).floor()}%';
-        return '${b.tahap.isEmpty ? 'Menyiapkan' : b.tahap}$p';
+        return '${b.tahap.isEmpty ? kata('Menyiapkan', 'Preparing') : b.tahap}$p';
       case Status.selesai:
         final h = ukuranTeks(b.hasilUkuran);
         return switch (b.tugas) {
-          Tugas.kompres => ['Sudah terdownload', '$u → $h', b.catatan],
-          Tugas.unduh => ['Sudah terdownload', b.catatan.isEmpty ? h : '$h, ${b.catatan}'],
-          Tugas.ubah => ['Sudah terdownload', h, b.catatan],
+          Tugas.kompres => [kata('Sudah terdownload', 'Saved'), '$u → $h', b.catatan],
+          Tugas.unduh => [kata('Sudah terdownload', 'Saved'), b.catatan.isEmpty ? h : '$h, ${b.catatan}'],
+          Tugas.ubah => [kata('Sudah terdownload', 'Saved'), h, b.catatan],
         }.where((x) => x.isNotEmpty).join('\n');
       case Status.batal:
-        return 'Dibatalkan';
+        return kata('Dibatalkan', 'Canceled');
       case Status.optimal || Status.gagal:
         return b.catatan;
     }
@@ -61,10 +62,10 @@ class Baris extends StatelessWidget {
     final hematnya = jadi && b.tugas == Tugas.kompres ? hemat(b.ukuran, b.hasilUkuran) : 0;
     final pilih = pilihFormat != null && b.status == Status.menunggu;
     final tombol = [
-      if (jadi) TombolIkon(Ikon.bagikan, 'Bagikan', () => perintah.invokeMethod('bagikan', {'ids': [b.id]})),
-      if (gagal && b.ext != 'terkunci' || b.status == Status.batal) TombolIkon(Ikon.ulang, 'Coba lagi', () => _kirim('ulang')),
-      if (b.aktif) TombolIkon(Ikon.tutup, 'Batalkan', () => _kirim('batal'), warna: w.redup),
-      if (!b.aktif && !jadi) TombolIkon(Ikon.tutup, 'Keluarkan dari daftar', () => _kirim('hapus'), warna: w.redup),
+      if (jadi) TombolIkon(Ikon.bagikan, kata('Bagikan', 'Share'), () => perintah.invokeMethod('bagikan', {'ids': [b.id]})),
+      if (gagal && b.ext != 'terkunci' || b.status == Status.batal) TombolIkon(Ikon.ulang, kata('Coba lagi', 'Try again'), () => _kirim('ulang')),
+      if (b.aktif) TombolIkon(Ikon.tutup, kata('Batalkan', 'Cancel'), () => _kirim('batal'), warna: w.redup),
+      if (!b.aktif && !jadi) TombolIkon(Ikon.tutup, kata('Keluarkan dari daftar', 'Remove from list'), () => _kirim('hapus'), warna: w.redup),
     ];
     final teks = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,7 +151,7 @@ class _KeFormat extends StatelessWidget {
     final w = context.w;
     return Semantics(
       button: true,
-      label: 'Format tujuan ${ke.toUpperCase()}, ketuk untuk mengganti',
+      label: kata('Format tujuan ${ke.toUpperCase()}, ketuk untuk mengganti', 'Convert to ${ke.toUpperCase()}, tap to change'),
       excludeSemantics: true,
       child: Material(
         color: w.angkat,
@@ -230,11 +231,11 @@ class _TujuanState extends State<_Tujuan> {
               children: [
                 Expanded(
                   child: Text(
-                    '${widget.b.ext.toUpperCase()} ke format apa',
+                    kata('${widget.b.ext.toUpperCase()} ke format apa', 'Convert ${widget.b.ext.toUpperCase()} to'),
                     style: Teks.isi.copyWith(fontSize: 20, fontWeight: FontWeight.w500, color: w.tulisan),
                   ),
                 ),
-                TombolIkon(Ikon.tutup, 'Tutup', () => Navigator.pop(context)),
+                TombolIkon(Ikon.tutup, kata('Tutup', 'Close'), () => Navigator.pop(context)),
               ],
             ),
           ),
@@ -248,7 +249,7 @@ class _TujuanState extends State<_Tujuan> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Pakai juga untuk ${widget.sejenis} file ${widget.b.ext.toUpperCase()} lainnya',
+                          kata('Pakai juga untuk ${widget.sejenis} file ${widget.b.ext.toUpperCase()} lainnya', 'Also use for the other ${widget.b.ext.toUpperCase()} files (${widget.sejenis})'),
                           style: Teks.keterangan.copyWith(color: w.kedua),
                         ),
                       ),

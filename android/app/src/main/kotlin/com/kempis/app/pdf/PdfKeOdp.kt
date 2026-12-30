@@ -1,5 +1,6 @@
 package com.kempis.app.pdf
 
+import com.kempis.app.kata
 import com.kempis.app.pdf.TulisOdt.Companion.aman
 import com.kempis.app.pdf.TulisOdt.Companion.pt
 import com.kempis.app.pdf.TulisOdt.Companion.warna
@@ -64,7 +65,7 @@ class PdfKeOdp(
         val berhias = l.garis.isNotEmpty() || l.isi.isNotEmpty() || l.bentuk.isNotEmpty() || l.citra.isNotEmpty()
         val penuh = Kotak(0f, 0f, l.lebar, l.tinggi)
         val latar = if (gambarSaja || berhias) perupa.wilayah(i, penuh, !gambarSaja) ?: perupa.wilayah(i, penuh, false).takeIf { terang.isEmpty() } else null
-        o.append("<draw:page draw:name=\"Halaman ${i + 1}\" draw:style-name=\"dp\" draw:master-page-name=\"Polos\">")
+        o.append("<draw:page draw:name=\"${kata("Halaman", "Page")} ${i + 1}\" draw:style-name=\"dp\" draw:master-page-name=\"Polos\">")
         if (latar != null) {
             gambar += latar
             o.append("<draw:frame draw:style-name=\"gb\" draw:layer=\"layout\" svg:x=\"${pt(dx)}\" svg:y=\"${pt(dy)}\" svg:width=\"${pt(l.lebar * s)}\" svg:height=\"${pt(l.tinggi * s)}\">")

@@ -52,9 +52,9 @@ object Pemberitahuan {
             // Saluran dari versi 1.0 diganti supaya notifikasi hasil selalu muncul di atas layar.
             deleteNotificationChannel("kompres")
             deleteNotificationChannel("selesai")
-            createNotificationChannel(NotificationChannel(PROSES, "Kemajuan pekerjaan", NotificationManager.IMPORTANCE_LOW))
+            createNotificationChannel(NotificationChannel(PROSES, kata("Kemajuan pekerjaan", "Progress"), NotificationManager.IMPORTANCE_LOW))
             createNotificationChannel(
-                NotificationChannel(HASIL, "File selesai", NotificationManager.IMPORTANCE_HIGH).apply { description = "Muncul setiap kali satu file sudah terdownload" },
+                NotificationChannel(HASIL, kata("File selesai", "Finished files"), NotificationManager.IMPORTANCE_HIGH).apply { description = kata("Muncul setiap kali satu file sudah terdownload", "Shown each time a file has been saved") },
             )
         }
     }
@@ -77,13 +77,13 @@ object Pemberitahuan {
     fun proses(c: Context, aktif: List<Berkas>, antre: Int): Notification {
         val b = aktif.firstOrNull()
         val judul = when {
-            b == null -> "Menyiapkan"
-            aktif.size > 1 -> "${aktif.size} pekerjaan berjalan"
-            else -> b.tahap.ifEmpty { "Memproses" }
+            b == null -> kata("Menyiapkan", "Preparing")
+            aktif.size > 1 -> kata("${aktif.size} pekerjaan berjalan", "${aktif.size} jobs running")
+            else -> b.tahap.ifEmpty { kata("Memproses", "Processing") }
         }
         val isi = listOf(
             aktif.joinToString(", ") { it.nama },
-            if (antre > 0) "$antre file menunggu" else "",
+            if (antre > 0) jumlahFile(antre) + kata(" menunggu", " waiting") else "",
         ).filter { it.isNotEmpty() }.joinToString("\n")
         val v = if (aktif.isEmpty() || aktif.any { it.kemajuan < 0 }) -1f else aktif.map { it.kemajuan }.average().toFloat()
         return Notification.Builder(c, PROSES).setSmallIcon(R.drawable.ikon_notif).setColor(WARNA)
@@ -92,7 +92,7 @@ object Pemberitahuan {
             .setCategory(Notification.CATEGORY_PROGRESS).setContentIntent(bukaAplikasi(c))
             .addAction(
                 Notification.Action.Builder(
-                    null, "Batalkan",
+                    null, kata("Batalkan", "Cancel"),
                     PendingIntent.getService(c, 1, Intent(c, LayananKerja::class.java).setAction(LayananKerja.BATAL), PendingIntent.FLAG_IMMUTABLE),
                 ).build(),
             ).build()
@@ -105,7 +105,7 @@ object Pemberitahuan {
         var i = 0
         while (v >= 1024 && i < 3) { v /= 1024; i++ }
         val koma = if (i == 0 || v >= 100) 0 else if (i == 3) 2 else 1
-        return String.format(Locale.forLanguageTag("id"), "%.${koma}f %s", v, satuan[i])
+        return String.format(Locale.forLanguageTag(kata("id", "en")), "%.${koma}f %s", v, satuan[i])
     }
 
     fun selesai(c: Context, b: Berkas) = kirimkan { kabarSelesai(c, b) }
@@ -117,11 +117,11 @@ object Pemberitahuan {
         val banyak = b.hasil.size > 1
         val tempat = "Download/$FOLDER" + if (h.folder.isEmpty()) "" else "/${h.folder}"
         val ukuran = ukuran(b.hasil.sumOf { it.ukuran })
-        val nama = if (banyak) "${b.hasil.size} file" else h.nama
+        val nama = if (banyak) jumlahFile(b.hasil.size) else h.nama
         val proses = when (b.tugas) {
-            Tugas.KOMPRES -> "Dikompres dari ${ukuran(b.ukuran)}"
-            Tugas.UBAH -> "Diubah ke ${b.ke.uppercase()}"
-            Tugas.UNDUH -> "Diunduh dari ${Unduh.situs(b.uri.toString())}"
+            Tugas.KOMPRES -> kata("Dikompres dari ${ukuran(b.ukuran)}", "Compressed from ${ukuran(b.ukuran)}")
+            Tugas.UBAH -> kata("Diubah ke ${b.ke.uppercase()}", "Converted to ${b.ke.uppercase()}")
+            Tugas.UNDUH -> kata("Diunduh dari ${Unduh.situs(b.uri.toString())}", "Downloaded from ${Unduh.situs(b.uri.toString())}")
         }
         val buka = PendingIntent.getActivity(
             c, 10_000 + b.id,
@@ -131,20 +131,20 @@ object Pemberitahuan {
         )
         val bagikan = PendingIntent.getActivity(c, 20_000 + b.id, bagikan(b.hasil), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(c, HASIL).setSmallIcon(R.drawable.ikon_notif).setColor(WARNA)
-            .setContentTitle("Sudah terdownload").setContentText("$nama, $ukuran")
-            .setStyle(Notification.BigTextStyle().bigText("$nama, $ukuran\n$proses\nTersimpan di $tempat"))
+            .setContentTitle(kata("Sudah terdownload", "Saved")).setContentText("$nama, $ukuran")
+            .setStyle(Notification.BigTextStyle().bigText("$nama, $ukuran\n$proses\n${kata("Tersimpan di", "Saved in")} $tempat"))
             .setContentIntent(buka).setAutoCancel(true).setGroup(GRUP).setCategory(Notification.CATEGORY_STATUS)
-            .addAction(Notification.Action.Builder(null as Icon?, "Buka", buka).build())
-            .addAction(Notification.Action.Builder(null as Icon?, "Bagikan", bagikan).build())
+            .addAction(Notification.Action.Builder(null as Icon?, kata("Buka", "Open"), buka).build())
+            .addAction(Notification.Action.Builder(null as Icon?, kata("Bagikan", "Share"), bagikan).build())
         gambarMini(c, h, 256)?.let { n.setLargeIcon(it) }
         kirim(c, b.id, n.build())
     }
 
     private fun kabarGagal(c: Context, b: Berkas) {
         val judul = when (b.tugas) {
-            Tugas.KOMPRES -> "Gagal dikompres"
-            Tugas.UBAH -> "Gagal diubah ke ${b.ke.uppercase()}"
-            Tugas.UNDUH -> "Gagal diunduh"
+            Tugas.KOMPRES -> kata("Gagal dikompres", "Couldn't compress")
+            Tugas.UBAH -> kata("Gagal diubah ke ${b.ke.uppercase()}", "Couldn't convert to ${b.ke.uppercase()}")
+            Tugas.UNDUH -> kata("Gagal diunduh", "Couldn't download")
         }
         kirim(
             c, b.id,
@@ -166,8 +166,8 @@ object Pemberitahuan {
         if (++jumlah < 2) return
         nm(c).notify(
             ID_RINGKASAN,
-            Notification.Builder(c, HASIL).setSmallIcon(R.drawable.ikon_notif).setColor(WARNA).setContentTitle("$jumlah file selesai")
-                .setContentText("Tersimpan di Download/$FOLDER").setContentIntent(bukaAplikasi(c)).setAutoCancel(true)
+            Notification.Builder(c, HASIL).setSmallIcon(R.drawable.ikon_notif).setColor(WARNA).setContentTitle(kata("$jumlah file selesai", "$jumlah files finished"))
+                .setContentText(kata("Tersimpan di Download/$FOLDER", "Saved in Download/$FOLDER")).setContentIntent(bukaAplikasi(c)).setAutoCancel(true)
                 .setGroup(GRUP).setGroupSummary(true).setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN).build(),
         )
     }

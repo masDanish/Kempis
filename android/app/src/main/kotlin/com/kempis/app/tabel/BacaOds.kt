@@ -1,5 +1,6 @@
 package com.kempis.app.tabel
 
+import com.kempis.app.kata
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 import java.io.File
@@ -26,7 +27,7 @@ object BacaOds {
             while (true) when (p.next()) {
                 XmlPullParser.END_DOCUMENT -> break
                 XmlPullParser.START_TAG -> when (p.name) {
-                    "table:table" -> { terima = buka(p.getAttributeValue(null, "table:name") ?: "Lembar"); barisKosong = 0 }
+                    "table:table" -> { terima = buka(p.getAttributeValue(null, "table:name") ?: kata("Lembar", "Sheet")); barisKosong = 0 }
                     "table:table-row" -> { cek(); baris.clear(); selKosong = 0; ulang = kali(p, "table:number-rows-repeated") }
                     "table:table-cell", "table:covered-table-cell" -> {
                         val n = kali(p, "table:number-columns-repeated")

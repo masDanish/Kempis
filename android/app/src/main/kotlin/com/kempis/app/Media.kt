@@ -67,7 +67,7 @@ object Media {
             .roundToInt().coerceAtLeast(250_000)
         val total = target + 128_000L
         if (total > i.bitrate * 0.85) {
-            throw SudahOptimal("Video ini sudah hemat. Dikompres lagi hanya akan menurunkan gambarnya.")
+            throw SudahOptimal(kata("Video ini sudah hemat. Dikompres lagi hanya akan menurunkan gambarnya.", "This video is already compact. Compressing it again would only hurt the picture."))
         }
         k.butuhRuang(total * i.durasiMs / 8000 * 2)
 
@@ -85,8 +85,8 @@ object Media {
                         .build(),
                 )
             }
-            val catatan = if (skala < 1) "Resolusi menjadi ${k.tingkat.sisiPendekVideo}p" else "Resolusi tetap"
-            return k.terbitkan(f, "${k.dasar}_kecil.mp4", "video/mp4", catatan)
+            val catatan = if (skala < 1) kata("Resolusi menjadi ${k.tingkat.sisiPendekVideo}p", "Resolution reduced to ${k.tingkat.sisiPendekVideo}p") else kata("Resolusi tetap", "Same resolution")
+            return k.terbitkan(f, "${k.dasar}${kata("_kecil", "_small")}.mp4", "video/mp4", catatan)
         } finally {
             f.delete()
         }
@@ -95,7 +95,7 @@ object Media {
     fun audio(k: Kerja): Hasil {
         val i = info(k)
         if (k.tingkat.audio > i.bitrate * 0.85) {
-            throw SudahOptimal("Audio ini sudah hemat. Dikompres lagi hanya akan menurunkan suaranya.")
+            throw SudahOptimal(kata("Audio ini sudah hemat. Dikompres lagi hanya akan menurunkan suaranya.", "This audio is already compact. Compressing it again would only hurt the sound."))
         }
         k.butuhRuang(k.tingkat.audio * i.durasiMs / 8000 * 2)
         val item = EditedMediaItem.Builder(MediaItem.fromUri(k.berkas.uri)).setRemoveVideo(true).build()
@@ -111,7 +111,7 @@ object Media {
                         .build(),
                 )
             }
-            return k.terbitkan(f, "${k.dasar}_kecil.m4a", "audio/mp4", "AAC ${k.tingkat.audio / 1000} kbps")
+            return k.terbitkan(f, "${k.dasar}${kata("_kecil", "_small")}.m4a", "audio/mp4", "AAC ${k.tingkat.audio / 1000} kbps")
         } finally {
             f.delete()
         }

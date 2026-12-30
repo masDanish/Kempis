@@ -77,7 +77,7 @@ class Dibatalkan : Exception()
 /** Hasilnya tidak akan cukup lebih kecil, jadi file asli lebih baik dibiarkan. */
 class SudahOptimal(pesan: String) : Exception(pesan)
 
-class RuangKurang : Exception("Ruang penyimpanan HP tidak cukup.")
+class RuangKurang : Exception(kata("Ruang penyimpanan HP tidak cukup.", "There isn't enough storage space."))
 
 /** Kegagalan yang penyebabnya sudah diketahui; pesannya ditampilkan apa adanya. */
 class Galat(pesan: String, sebab: Throwable? = null) : Exception(pesan, sebab)
@@ -112,7 +112,7 @@ object Daftar {
         when (b.status) {
             Status.PROSES -> {
                 b.batal = true
-                b.tahap = "Membatalkan"
+                b.tahap = kata("Membatalkan", "Canceling")
                 b.hentikan?.invoke()
             }
             Status.ANTRE -> b.status = if (b.tugas == Tugas.UNDUH) Status.BATAL else Status.MENUNGGU

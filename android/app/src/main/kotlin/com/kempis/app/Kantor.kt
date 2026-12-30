@@ -168,7 +168,7 @@ object Kantor {
                 return sekali(k, asal, keluar, o)
             } catch (e: Mati) {
                 Log.w("Kempis", "Mesin dokumen berhenti, ulang=$ulang")
-                if (ulang) throw Galat("Dokumen ini tidak bisa dibaca mesin konversi. Mungkin filenya rusak.", e)
+                if (ulang) throw Galat(kata("Dokumen ini tidak bisa dibaca mesin konversi. Mungkin filenya rusak.", "The converter can't read this document. The file may be damaged."), e)
                 ulang = true
             }
         }
@@ -221,7 +221,7 @@ object Kantor {
                 }
                 if (SystemClock.elapsedRealtime() > batas) {
                     tutup(k.ctx)
-                    throw Galat("Dokumen ini terlalu rumit untuk diproses di HP.")
+                    throw Galat(kata("Dokumen ini terlalu rumit untuk diproses di HP.", "This document is too complex to process on this phone."))
                 }
             }
         } finally {

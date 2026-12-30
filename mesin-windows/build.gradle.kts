@@ -44,7 +44,7 @@ val ambilExif by tasks.registering {
 val salinInti by tasks.registering {
     val asal = file("../android/app/src/main/kotlin/com/kempis/app")
     val tujuan = layout.buildDirectory.dir("inti").get().asFile
-    val lewati = setOf("MainActivity.kt", "LayananKerja.kt", "Pemberitahuan.kt", "Media.kt", "Kantor.kt", "MesinKantor.kt", "Alat.kt", "Jembatan.kt")
+    val lewati = setOf("MainActivity.kt", "LayananKerja.kt", "Pemberitahuan.kt", "Media.kt", "Kantor.kt", "MesinKantor.kt", "Alat.kt", "Jembatan.kt", "Pilihan.kt")
     inputs.dir(asal)
     inputs.file("build.gradle.kts")
     outputs.dir(tujuan)

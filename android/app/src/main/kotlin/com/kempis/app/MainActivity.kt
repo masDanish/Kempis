@@ -32,7 +32,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Pemberitahuan.siapkan(applicationContext)
+        Pilihan.muat(applicationContext)
         if (savedInstanceState == null) terima(intent) else tugasPilih = tugas(savedInstanceState.getString("tugas"))
     }
 
@@ -98,6 +98,10 @@ class MainActivity : FlutterActivity() {
                 val b = id?.let { Daftar.isi[it] }
                 when (c.method) {
                     "format" -> r.success(Format.semua())
+                    "bahasa" -> {
+                        if (c.hasArgument("pilihan")) Pilihan.simpan(applicationContext, c.argument<String>("pilihan").orEmpty())
+                        r.success(Pilihan.muat(applicationContext))
+                    }
                     "tautanMasuk" -> { r.success(tautanMasuk); tautanMasuk = null }
                     "tempel" -> r.success(tempel())
                     "pilih" -> { tugasPilih = tugas(c.argument("tugas")); pilih(r) }
@@ -215,8 +219,8 @@ class MainActivity : FlutterActivity() {
 
     /** null bila berhasil masuk antrean, selain itu pesan kesalahannya. */
     private fun unduh(teks: String, ke: String): String? {
-        val t = Unduh.tautan(teks) ?: return "Tautan ini tidak lengkap. Salin lagi dari aplikasinya."
-        if (Daftar.isi.values.any { it.tugas == Tugas.UNDUH && it.aktif && it.uri.toString() == t && it.ke == ke }) return "Tautan ini sedang diunduh."
+        val t = Unduh.tautan(teks) ?: return kata("Tautan ini tidak lengkap. Salin lagi dari aplikasinya.", "This link is incomplete. Copy it again from the app.")
+        if (Daftar.isi.values.any { it.tugas == Tugas.UNDUH && it.aktif && it.uri.toString() == t && it.ke == ke }) return kata("Tautan ini sedang diunduh.", "This link is already being downloaded.")
         val id = Daftar.idBaru()
         Daftar.isi[id] = Berkas(id, Tugas.UNDUH, Uri.parse(t), Unduh.situs(t).ifEmpty { t }, 0, "", Jenis.TAUTAN, "").apply { this.ke = ke; status = Status.ANTRE }
         jalan()
@@ -236,7 +240,7 @@ class MainActivity : FlutterActivity() {
             startActivityForResult(i, 7)
         } catch (_: ActivityNotFoundException) {
             menunggu = null
-            r.success(mapOf("tidakTerbaca" to listOf("Pemilih file")))
+            r.success(mapOf("tidakTerbaca" to listOf(kata("Pemilih file", "File picker"))))
         }
     }
 
@@ -310,7 +314,7 @@ class MainActivity : FlutterActivity() {
         return Berkas(Daftar.idBaru(), t, u, nama, ukuran, mime, jenis, ext).apply {
             if (t == Tugas.UBAH) {
                 ke = Format.bawaan(ext)
-                if (terkunci) { status = Status.GAGAL; catatan = "Dikunci dengan sandi. Buka kuncinya dulu di aplikasi asalnya." }
+                if (terkunci) { status = Status.GAGAL; catatan = kata("Dikunci dengan sandi. Buka kuncinya dulu di aplikasi asalnya.", "Password-protected. Unlock it first in the app it came from.") }
             }
         }
     }

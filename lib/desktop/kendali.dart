@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../bahasa.dart';
 import '../model.dart';
 import '../tema.dart';
 
@@ -145,7 +146,7 @@ class PilihFormat extends StatelessWidget {
     final f = await showGeneralDialog<String>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Tutup',
+      barrierLabel: kata('Tutup', 'Close'),
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 140),
       transitionBuilder: (context, a, _, anak) => FadeTransition(opacity: CurvedAnimation(parent: a, curve: lengkung), child: anak),
@@ -159,7 +160,7 @@ class PilihFormat extends StatelessWidget {
     final w = context.w;
     return Semantics(
       button: true,
-      label: 'Format tujuan ${tampilFormat(ke)}',
+      label: kata('Format tujuan ${tampilFormat(ke)}', 'Convert to ${tampilFormat(ke)}'),
       excludeSemantics: true,
       child: Material(
         color: w.angkat,
@@ -252,7 +253,7 @@ class _DaftarFormat extends StatelessWidget {
                               children: [
                                 Text(tampilFormat(f), style: Teks.mono.copyWith(fontSize: 13, height: 18 / 13, color: f == ke ? w.dasar : w.tulisan)),
                                 Text(
-                                  f == 'mp4' ? 'Paling umum' : namaFormat[f] ?? '',
+                                  f == 'mp4' ? kata('Paling umum', 'Most common') : namaFormat[f] ?? '',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: Teks.kecil.copyWith(color: f == ke ? w.dasar.withValues(alpha: .72) : w.redup),

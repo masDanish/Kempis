@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kempis/bahasa.dart';
 import 'package:kempis/desktop/aplikasi.dart';
 import 'package:kempis/desktop/kendali.dart';
 import 'package:kempis/desktop/mesin_kerja.dart';
@@ -73,6 +74,10 @@ Future<void> tekan(WidgetTester tester, LogicalKeyboardKey k, {bool ctrl = false
 }
 
 void main() {
+  setUp(() {
+    pilihanBahasa = 'id';
+    SimpananBahasa.berkas = null;
+  });
   setUpAll(() async {
     for (final (nama, isi) in [
       ('Instrument Sans', ['InstrumentSans-400', 'InstrumentSans-500', 'InstrumentSans-600']),
@@ -87,8 +92,9 @@ void main() {
     }
   });
 
-  for (final ukuran in const [Size(1180, 730), Size(884, 561)]) {
-    testWidgets('semua halaman muat di ${ukuran.width.toInt()} x ${ukuran.height.toInt()}', (tester) async {
+  for (final (bahasa, ukuran) in const [('id', Size(1180, 730)), ('id', Size(884, 561)), ('en', Size(1180, 730)), ('en', Size(884, 561))]) {
+    testWidgets('semua halaman muat di ${ukuran.width.toInt()} x ${ukuran.height.toInt()}, $bahasa', (tester) async {
+      pilihanBahasa = bahasa;
       for (final isi in [<Map<String, Object?>>[], contoh]) {
         await buka(tester, isi, ukuran: ukuran);
         for (final k in [LogicalKeyboardKey.digit2, LogicalKeyboardKey.digit3, LogicalKeyboardKey.digit1]) {
@@ -169,6 +175,19 @@ void main() {
     expect(_jendela.where((c) => c.method == 'keluar'), hasLength(1));
   });
 
+  testWidgets('bahasa diganti dari bilah samping, mesinnya ikut diberi tahu', (tester) async {
+    await buka(tester, contoh);
+    await tester.tap(find.text('Bahasa Indonesia'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('English'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Compress 1 file'), findsOneWidget);
+    expect(find.textContaining('Kompres'), findsNothing);
+    expect(find.text('Component licenses'), findsOneWidget);
+    expect(Tiruan.kini.yang('bahasa').last, {'bahasa': 'en'});
+  });
+
   testWidgets('kabar dikirim setelah semuanya selesai', (tester) async {
     await buka(tester, contoh);
     Tiruan.kini.berubah(
@@ -186,14 +205,15 @@ void main() {
 
   // Gambar untuk dilihat sendiri: set KEMPIS_GAMBAR ke folder tujuannya.
   final folder = Platform.environment['KEMPIS_GAMBAR'];
-  for (final b in Brightness.values) {
-    testWidgets('gambar ${b.name}', skip: folder == null, (tester) async {
+  for (final (bahasa, b) in [for (final x in ['id', 'en']) for (final t in Brightness.values) (x, t)]) {
+    testWidgets('gambar $bahasa ${b.name}', skip: folder == null, (tester) async {
+      pilihanBahasa = bahasa;
       for (final (nama, isi) in [('kosong', <Map<String, Object?>>[]), ('isi', contoh)]) {
         await buka(tester, isi, b: b);
         for (final (k, h) in [(LogicalKeyboardKey.digit2, 'unduh'), (LogicalKeyboardKey.digit3, 'ubah'), (LogicalKeyboardKey.digit1, 'kompres')]) {
           await tekan(tester, k, ctrl: true);
           await tester.pump(const Duration(seconds: 2));
-          await expectLater(find.byType(AplikasiDesktop), matchesGoldenFile(Uri.file('$folder\\$h-$nama-${b.name}.png', windows: true)));
+          await expectLater(find.byType(AplikasiDesktop), matchesGoldenFile(Uri.file('$folder\\$bahasa-$h-$nama-${b.name}.png', windows: true)));
         }
       }
     });

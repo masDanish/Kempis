@@ -15,7 +15,7 @@ object Arsip {
     fun kompres(k: Kerja, catatan: String): Hasil {
         val rasio = perkiraan(k)
         if (rasio > 0.98) {
-            throw SudahOptimal("Isi file ini sudah terkompres, jadi tidak bisa diperkecil tanpa merusaknya.")
+            throw SudahOptimal(kata("Isi file ini sudah terkompres, jadi tidak bisa diperkecil tanpa merusaknya.", "This file's contents are already compressed, so it can't be made smaller without damaging it."))
         }
         k.butuhRuang((k.berkas.ukuran * rasio).toLong())
         return k.tulis("${k.berkas.nama}.zip", "application/zip", catatan, k.berkas.ukuran) { out ->

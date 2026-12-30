@@ -16,7 +16,7 @@ object Epub {
         try {
             ZipFile(asal).use { z ->
                 val isi = z.entries().asSequence().associateBy { it.name }
-                if ("META-INF/encryption.xml" in isi && baca(z, "META-INF/encryption.xml").contains("adept", true)) throw Galat("Buku ini dilindungi DRM, jadi tidak bisa diubah.")
+                if ("META-INF/encryption.xml" in isi && baca(z, "META-INF/encryption.xml").contains("adept", true)) throw Galat(kata("Buku ini dilindungi DRM, jadi tidak bisa diubah.", "This book is protected by DRM, so it can't be converted."))
                 val opf = Regex("full-path\\s*=\\s*[\"']([^\"']+)").find(baca(z, "META-INF/container.xml"))?.groupValues?.get(1)
                     ?: isi.keys.firstOrNull { it.endsWith(".opf") } ?: throw IOException("Tidak ada OPF")
                 val dasar = opf.substringBeforeLast('/', "")
@@ -52,7 +52,7 @@ object Epub {
             }
         } catch (e: IOException) {
             if (ruangHabis(e)) throw e
-            throw Galat("Buku ini rusak dan tidak bisa dibuka.", e)
+            throw Galat(kata("Buku ini rusak dan tidak bisa dibuka.", "This book is damaged and can't be opened."), e)
         }
         return o
     }

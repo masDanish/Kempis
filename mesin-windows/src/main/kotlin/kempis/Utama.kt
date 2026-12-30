@@ -25,6 +25,7 @@ private fun kirim(j: JSONObject) = synchronized(keluar) {
 }
 
 fun main() {
+    Bahasa.inggris = System.getProperty("kempis.bahasa") == "en"
     System.setOut(System.err)
     System.setProperty("java.awt.headless", "true")
     System.setProperty("org.apache.commons.logging.Log", "org.apache.commons.logging.impl.NoOpLog")
@@ -72,6 +73,7 @@ private fun perintah(p: String, isi: JSONObject, balas: (Any?) -> Unit) {
     fun kena(b: Berkas) = (pilih == null || b.id in pilih) && (t == null || b.tugas == t)
     when (p) {
         "format" -> balas(Format.semua())
+        "bahasa" -> { Bahasa.inggris = isi.optString("bahasa") == "en"; balas(null) }
         "setelan" -> balas(mapOf("folder" to Setelan.hasil().path, "bawaan" to Setelan.bawaan.path))
         "folder" -> { Setelan.ubahFolder(isi.optString("jalur").ifEmpty { null }); balas(mapOf("folder" to Setelan.hasil().path, "bawaan" to Setelan.bawaan.path)) }
         "tautan" -> balas(Unduh.tautan(isi.optString("teks")))
@@ -123,8 +125,8 @@ private fun gambarMini(h: Hasil): String? {
 }
 
 private fun unduh(teks: String, ke: String): String? {
-    val t = Unduh.tautan(teks) ?: return "Tautan ini tidak lengkap. Salin lagi dari peramban atau aplikasinya."
-    if (Daftar.isi.values.any { it.tugas == Tugas.UNDUH && it.aktif && it.uri.toString() == t && it.ke == ke }) return "Tautan ini sedang diunduh."
+    val t = Unduh.tautan(teks) ?: return kata("Tautan ini tidak lengkap. Salin lagi dari peramban atau aplikasinya.", "This link is incomplete. Copy it again from the browser or app.")
+    if (Daftar.isi.values.any { it.tugas == Tugas.UNDUH && it.aktif && it.uri.toString() == t && it.ke == ke }) return kata("Tautan ini sedang diunduh.", "This link is already being downloaded.")
     val id = Daftar.idBaru()
     Daftar.isi[id] = Berkas(id, Tugas.UNDUH, Uri.parse(t), Unduh.situs(t).ifEmpty { t }, 0, "", Jenis.TAUTAN, "").apply { this.ke = ke; status = Status.ANTRE }
     Antrean.lanjut()
@@ -158,7 +160,7 @@ private fun periksa(f: File, t: Tugas, besar: MutableList<String>, rusak: Mutabl
     return Berkas(Daftar.idBaru(), t, Uri.fromFile(f.absoluteFile), f.name, ukuran, mimeDari(f.name), jenis, ext).apply {
         if (t == Tugas.UBAH) {
             ke = Format.bawaan(ext)
-            if (terkunci) { status = Status.GAGAL; catatan = "Dikunci dengan sandi. Buka kuncinya dulu di aplikasi asalnya." }
+            if (terkunci) { status = Status.GAGAL; catatan = kata("Dikunci dengan sandi. Buka kuncinya dulu di aplikasi asalnya.", "Password-protected. Unlock it first in the app it came from.") }
         }
     }
 }
@@ -244,11 +246,11 @@ object Antrean {
     }
 
     private fun pesan(b: Berkas, e: Throwable): String = when {
-        ruangHabis(e) -> "Ruang di drive ini tidak cukup. Kosongkan dulu, lalu coba lagi."
+        ruangHabis(e) -> kata("Ruang di drive ini tidak cukup. Kosongkan dulu, lalu coba lagi.", "There isn't enough space on this drive. Free some up, then try again.")
         e is Galat -> e.message!!
-        e is OutOfMemoryError -> "File ini terlalu besar untuk memori komputer."
-        e is java.io.FileNotFoundException || !File(b.uri.path).exists() && b.tugas != Tugas.UNDUH -> "File tidak bisa dibuka lagi. Mungkin sudah dipindahkan atau dihapus."
-        b.tugas == Tugas.UNDUH -> "Unduhannya gagal disimpan. Coba lagi."
-        else -> "File ini tidak bisa diproses. Mungkin rusak. File asli tidak berubah."
+        e is OutOfMemoryError -> kata("File ini terlalu besar untuk memori komputer.", "This file is too large for this computer's memory.")
+        e is java.io.FileNotFoundException || !File(b.uri.path).exists() && b.tugas != Tugas.UNDUH -> kata("File tidak bisa dibuka lagi. Mungkin sudah dipindahkan atau dihapus.", "The file can't be opened anymore. It may have been moved or deleted.")
+        b.tugas == Tugas.UNDUH -> kata("Unduhannya gagal disimpan. Coba lagi.", "The download couldn't be saved. Try again.")
+        else -> kata("File ini tidak bisa diproses. Mungkin rusak. File asli tidak berubah.", "This file can't be processed. It may be damaged. The original was not changed.")
     }
 }
